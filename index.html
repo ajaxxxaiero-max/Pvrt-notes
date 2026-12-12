@@ -1,255 +1,839 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Private Notes Vault</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>SYS.CORE // HUD</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #121212;
-      color: #ffffff;
-      margin: 0;
-      padding: 20px;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #010813;
+      color: #00f0ff;
+      overflow: hidden;
+    }
+
+    /* ================= PAGE 1: HACKER HUD ================= */
+    #hackerScreen {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(circle at 30% 50%, rgba(0, 140, 255, 0.14), transparent 60%),
+        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        #010813;
+      background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
       display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      box-sizing: border-box;
-    }
-    .card {
-      background: #1e1e1e;
-      padding: 24px;
-      border-radius: 14px;
-      width: 100%;
-      max-width: 480px;
-      height: fit-content;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-    }
-    h2, h3 {
-      margin-top: 0;
-    }
-    input, textarea {
-      width: 100%;
-      padding: 11px;
-      margin: 8px 0;
-      border-radius: 8px;
-      border: 1px solid #333;
-      background: #2a2a2a;
-      color: #ffffff;
-      font-size: 15px;
-      box-sizing: border-box;
-    }
-    button {
-      padding: 10px 15px;
-      background: #4f46e5;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #4338ca;
-    }
-    .full-btn {
-      width: 100%;
-      margin-top: 6px;
-    }
-    .danger {
-      background: #dc2626;
-      padding: 7px 11px;
-    }
-    .danger:hover {
-      background: #b91c1c;
-    }
-    .top-bar {
-      display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
+      padding: 16px;
+      z-index: 10;
     }
-    .note-item {
-      background: #262626;
-      padding: 12px;
-      border-radius: 10px;
-      margin-top: 10px;
+
+    /* Background Decorative Cyber HUD SVG */
+    #bgHudSvg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+
+    .hud-top {
+      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
+      z-index: 2;
+      flex-wrap: wrap;
+    }
+
+    .hud-telemetry {
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      background: rgba(2, 16, 36, 0.72);
+      padding: 10px 14px;
+      font-size: 11px;
+      line-height: 1.55;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.12);
+      max-width: 250px;
+    }
+    .hud-telemetry .title {
+      color: #7dd3fc;
+      font-weight: bold;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+      margin-bottom: 6px;
+      padding-bottom: 3px;
+      letter-spacing: 1px;
+    }
+
+    /* Top-Right Interactive 4-Dot Graph Box */
+    .graph-panel {
+      margin-left: auto;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(2, 14, 32, 0.84);
+      padding: 10px 12px;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.18);
+      backdrop-filter: blur(4px);
+    }
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+    #telemetryGraph {
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .hud-bottom {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 10px;
+      color: rgba(0, 240, 255, 0.65);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .hex-stream {
+      max-width: 55%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    /* Center Fingerprint Modal Overlay (Same Screen) */
+    #fingerprintOverlay {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #fingerprintOverlay.visible {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .fp-sensor-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      border-radius: 50%;
+    }
+    .fp-svg {
+      width: 136px;
+      height: 136px;
+      filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.75));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .fp-sensor-wrap.holding .fp-svg {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 24px #ffffff) drop-shadow(0 0 38px #00f0ff);
+    }
+    .fp-nerve {
+      stroke: #00f0ff;
+      stroke-width: 1.5;
+      fill: none;
+      opacity: 0.65;
+      transition: stroke 0.2s, opacity 0.2s;
+    }
+    .fp-sensor-wrap.holding .fp-nerve {
+      stroke: #ffffff;
+      opacity: 1;
+    }
+    .fp-label {
+      margin-top: 8px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #7dd3fc;
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+      background: rgba(1, 12, 28, 0.8);
+      padding: 3px 10px;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    /* Fullscreen Rapid Brightness Spread Wave */
+    #brightnessWave {
+      position: fixed;
+      top: 50%; left: 50%;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #7dd3fc 40%, #00f0ff 75%, rgba(0, 240, 255, 0) 100%);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ================= PAGE 2: UNIQUE CYBER LOGIN ================= */
+    #loginScreen {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 50% 25%, #071d3a 0%, #020813 70%);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 50;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .cyber-login-card {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      background: rgba(6, 22, 46, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      border-radius: 18px;
+      padding: 34px 26px;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.16), inset 0 0 20px rgba(0, 240, 255, 0.06);
+      backdrop-filter: blur(14px);
+    }
+    .cyber-login-card::before {
+      content: "";
+      position: absolute;
+      top: -1px; left: 22%; right: 22%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+    }
+    .shield-badge {
+      width: 64px; height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(59, 130, 246, 0.2));
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+    }
+    .login-title {
+      text-align: center;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #f0f9ff;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+    .login-sub {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #7dd3fc;
+      margin-bottom: 24px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .field-group { margin-bottom: 14px; }
+    .cyber-input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(2, 10, 24, 0.85);
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .cyber-input:focus {
+      border-color: #00f0ff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+    .cyber-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0284c7, #00f0ff);
+      color: #020813;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.3);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .cyber-btn:active { transform: scale(0.98); }
+    .status-msg {
+      text-align: center;
+      font-size: 0.84rem;
+      margin-top: 12px;
+      min-height: 18px;
+      color: #7dd3fc;
+    }
+
+    /* ================= PAGE 3: NOTES VAULT ================= */
+    #notesScreen {
+      position: fixed; inset: 0;
+      background: #060d1f;
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 60;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .vault-card {
+      width: 100%;
+      max-width: 650px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      border-radius: 18px;
+      padding: 26px;
+      margin-top: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+    }
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .vault-header h2 { color: #f8fafc; font-size: 1.35rem; }
+    .lock-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 9px;
+      background: #ef4444;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+      padding: 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      background: rgba(2, 8, 23, 0.85);
+      color: #f8fafc;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .note-item {
+      background: rgba(2, 12, 30, 0.75);
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      padding: 13px 15px;
+      border-radius: 11px;
+      margin-top: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      color: #e2e8f0;
       white-space: pre-wrap;
       word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
     }
-    .error-msg {
-      color: #ff6b6b;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    .status-msg {
-      color: #a5b4fc;
-      font-size: 13px;
-      margin-top: 8px;
-    }
-    #private-area {
-      display: none;
+    .del-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 7px;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      cursor: pointer;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. LOGIN SCREEN -->
-  <div class="card" id="login-area">
-    <h2>Private Login</h2>
-    <input type="email" id="email" placeholder="Email (your Firebase user)" autocomplete="username">
-    <input type="password" id="password" placeholder="Password" autocomplete="current-password">
-    <button class="full-btn" onclick="login()">Unlock Site</button>
-    <p class="error-msg" id="error-msg"></p>
-  </div>
+  <!-- ================= PAGE 1: BLUE HACKER HUD ================= -->
+  <div id="hackerScreen">
+    <!-- Decorative Cyber Wireframe Background -->
+    <svg id="bgHudSvg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="cyberGlow" cx="35%" cy="50%" r="45%">
+          <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="330" cy="300" r="220" fill="url(#cyberGlow)" />
+      <!-- Concentric HUD Rings -->
+      <circle cx="330" cy="300" r="185" fill="none" stroke="#00f0ff" stroke-width="1" stroke-dasharray="14 8" />
+      <circle cx="330" cy="300" r="145" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="40 15 6 15" />
+      <circle cx="330" cy="300" r="105" fill="none" stroke="#00f0ff" stroke-width="0.8" />
+      <!-- Cyber Mesh Lines -->
+      <path d="M80,140 L210,210 L330,195 L450,230 L620,160" fill="none" stroke="#00f0ff" stroke-width="0.9"/>
+      <path d="M90,440 L230,370 L330,405 L470,360 L660,430" fill="none" stroke="#00f0ff" stroke-width="0.9"/>
+      <path d="M210,210 L230,370 M330,195 L330,405 M450,230 L470,360" fill="none" stroke="#0284c7" stroke-width="0.8"/>
+      <!-- Crosshairs -->
+      <line x1="120" y1="300" x2="540" y2="300" stroke="#00f0ff" stroke-width="0.6" stroke-dasharray="4 6"/>
+      <line x1="330" y1="90" x2="330" y2="510" stroke="#00f0ff" stroke-width="0.6" stroke-dasharray="4 6"/>
+    </svg>
 
-  <!-- 2. PRIVATE NOTES DASHBOARD -->
-  <div class="card" id="private-area">
-    <div class="top-bar">
-      <h2 style="margin:0;">My Private Notes</h2>
-      <button class="danger" onclick="logout()">Lock</button>
+    <!-- Top Row: System Panel + Top-Right 4-Dot Graph -->
+    <div class="hud-top">
+      <div class="hud-telemetry">
+        <div class="title">SYS.NET // NODE_09</div>
+        <div>KERNEL: 6.8.12-SEC</div>
+        <div>PACKET_LOSS: 0.002%</div>
+        <div>ENCRYPTION: AES-256-GCM</div>
+        <div>FIREWALL: ACTIVE</div>
+      </div>
+
+      <!-- Top-Right 4-Dot Graph -->
+      <div class="graph-panel">
+        <div class="graph-header">
+          <span>SIGNAL_MATRIX [4-NODE]</span>
+          <span>CH-01</span>
+        </div>
+        <canvas id="telemetryGraph" width="320" height="190"></canvas>
+      </div>
     </div>
 
-    <textarea id="note-input" rows="4" placeholder="Write your private note here..."></textarea>
-    <button class="full-btn" onclick="saveNote()">Save Note</button>
-    <p class="status-msg" id="status-msg"></p>
+    <!-- Bottom Row: Live Hex Stream -->
+    <div class="hud-bottom">
+      <div class="hex-stream" id="hexStream">0x7F4A 0x99C1 0x10B4 0xE82D 0x44F0 0x3A9E 0xC012 0x88B7</div>
+      <div>NET.STATUS // ONLINE</div>
+    </div>
 
-    <h3 style="margin-top: 22px;">Saved Notes</h3>
-    <div id="notes-list"></div>
+    <!-- Center Fingerprint Overlay (Appears 2s after Graph = 75, 50, 100, 0) -->
+    <div id="fingerprintOverlay">
+      <div class="fp-sensor-wrap" id="fpSensor">
+        <svg class="fp-svg" viewBox="0 0 160 160">
+          <!-- Side Circuit / Nerve Lines -->
+          <path class="fp-nerve" d="M42,80 L16,80 L6,68 M44,64 L22,50 L10,50 M44,96 L22,110 L10,110" />
+          <path class="fp-nerve" d="M118,80 L144,80 L154,68 M116,64 L138,50 L150,50 M116,96 L138,110 L150,110" />
+          <path class="fp-nerve" d="M80,38 L80,14 L68,6 M80,122 L80,146 L92,154" />
+          <circle cx="6" cy="68" r="2.5" fill="#00f0ff"/>
+          <circle cx="10" cy="50" r="2.5" fill="#00f0ff"/>
+          <circle cx="10" cy="110" r="2.5" fill="#00f0ff"/>
+          <circle cx="154" cy="68" r="2.5" fill="#00f0ff"/>
+          <circle cx="150" cy="50" r="2.5" fill="#00f0ff"/>
+          <circle cx="150" cy="110" r="2.5" fill="#00f0ff"/>
+          <circle cx="68" cy="6" r="2.5" fill="#00f0ff"/>
+          <circle cx="92" cy="154" r="2.5" fill="#00f0ff"/>
+
+          <!-- Outer Scanner Ring -->
+          <circle cx="80" cy="80" r="42" fill="rgba(0, 240, 255, 0.08)" stroke="#00f0ff" stroke-width="1.6" stroke-dasharray="10 5" />
+
+          <!-- Human Fingerprint Ridges -->
+          <g fill="none" stroke="#00f0ff" stroke-width="2.1" stroke-linecap="round">
+            <path d="M62,64 C66,52 94,52 98,64" />
+            <path d="M57,74 C60,46 100,46 103,74" />
+            <path d="M54,84 C55,40 105,40 106,84" />
+            <path d="M64,86 C64,62 96,62 96,86 C96,98 90,106 82,110" />
+            <path d="M70,86 C70,70 90,70 90,86 C90,95 85,101 78,104" />
+            <path d="M76,85 C76,77 84,77 84,85 C84,91 80,95 75,98" />
+            <path d="M58,94 C62,104 70,111 76,113" />
+            <path d="M102,92 C99,102 93,109 87,113" />
+          </g>
+        </svg>
+      </div>
+      <div class="fp-label" id="fpText">VERIFY BIOMETRIC</div>
+    </div>
+
+    <!-- Rapid Brightness Spread Wave -->
+    <div id="brightnessWave"></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      getDocs,
-      deleteDoc,
-      doc,
-      serverTimestamp,
-      query,
-      orderBy
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  <!-- ================= PAGE 2: UNIQUE CYBER LOGIN ================= -->
+  <div id="loginScreen">
+    <div class="cyber-login-card">
+      <div class="shield-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <circle cx="12" cy="11" r="2"/>
+          <path d="M12 13v3"/>
+        </svg>
+      </div>
+      <div class="login-title">ACCESS GATEWAY</div>
+      <div class="login-sub">Identity Confirmed // Enter Credentials</div>
+      <div class="field-group">
+        <input type="email" id="email" class="cyber-input" placeholder="Username / Email" autocomplete="email" />
+      </div>
+      <div class="field-group">
+        <input type="password" id="password" class="cyber-input" placeholder="Security Key / Password" autocomplete="current-password" />
+      </div>
+      <button class="cyber-btn" onclick="login()">AUTHENTICATE</button>
+      <div id="loginStatus" class="status-msg"></div>
+    </div>
+  </div>
 
-    // Your Stuv-wee Firebase config
+  <!-- ================= PAGE 3: NOTES VAULT ================= -->
+  <div id="notesScreen">
+    <div class="vault-card">
+      <div class="vault-header">
+        <h2>My Private Notes</h2>
+        <button class="lock-btn" onclick="logout()">Lock</button>
+      </div>
+      <textarea id="noteInput" rows="4" placeholder="Write your private note here..."></textarea>
+      <button class="cyber-btn" onclick="saveNote()">Save Note</button>
+      <div id="saveStatus" class="status-msg"></div>
+      <h3 style="margin-top: 22px; font-size: 1.05rem; color: #cbd5e1;">Saved Notes</h3>
+      <div id="notesList"></div>
+    </div>
+  </div>
+
+  <!-- ================= GRAPH + FINGERPRINT + BRIGHTNESS LOGIC ================= -->
+  <script>
+    const canvas = document.getElementById("telemetryGraph");
+    const ctx = canvas.getContext("2d");
+
+    // Default values: 50, 75, 50, 100 | Target values: 75, 50, 100, 0
+    let points = [50, 75, 50, 100];
+    const targetPoints = [75, 50, 100, 0];
+    const steps = [0, 25, 50, 75, 100];
+
+    const padLeft = 36;
+    const padRight = 36;
+    const padTop = 18;
+    const padBottom = 18;
+    const plotW = canvas.width - padLeft - padRight;
+    const plotH = canvas.height - padTop - padBottom;
+
+    let activePointIdx = -1;
+    let isDraggingUnlocked = false;
+    let lastTapTime = 0;
+    let lastTapIdx = -1;
+    let holdTimer = null;
+    let puzzleSolved = false;
+
+    function getPointCoords(idx) {
+      const x = padLeft + (plotW / (points.length - 1)) * idx;
+      const y = padTop + plotH * (1 - points[idx] / 100);
+      return { x, y };
+    }
+
+    function drawGraph() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Horizontal Grid Lines + Both Side Numbers (0, 25, 50, 75, 100)
+      ctx.font = "10px Courier New";
+      ctx.textBaseline = "middle";
+
+      steps.forEach((val) => {
+        const y = padTop + plotH * (1 - val / 100);
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(canvas.width - padRight, y);
+        ctx.stroke();
+
+        // Left numbers
+        ctx.fillStyle = "#7dd3fc";
+        ctx.textAlign = "right";
+        ctx.fillText(val.toString(), padLeft - 7, y);
+
+        // Right numbers
+        ctx.textAlign = "left";
+        ctx.fillText(val.toString(), canvas.width - padRight + 7, y);
+      });
+
+      // Vertical Axis Lines
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.45)";
+      ctx.beginPath();
+      ctx.moveTo(padLeft, padTop);
+      ctx.lineTo(padLeft, canvas.height - padBottom);
+      ctx.moveTo(canvas.width - padRight, padTop);
+      ctx.lineTo(canvas.width - padRight, canvas.height - padBottom);
+      ctx.stroke();
+
+      // Connecting Graph Line
+      ctx.strokeStyle = "#00f0ff";
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = "#00f0ff";
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      points.forEach((_, i) => {
+        const { x, y } = getPointCoords(i);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // 4 Nodes (Dots)
+      points.forEach((val, i) => {
+        const { x, y } = getPointCoords(i);
+        const isUnlocked = (i === activePointIdx && isDraggingUnlocked);
+
+        ctx.beginPath();
+        ctx.arc(x, y, isUnlocked ? 7.5 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = isUnlocked ? "#ffffff" : "#00f0ff";
+        ctx.fill();
+
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isUnlocked ? "#00f0ff" : "#021024";
+        ctx.stroke();
+
+        if (isUnlocked) {
+          ctx.beginPath();
+          ctx.arc(x, y, 12, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      });
+    }
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function findNearestPoint(pos) {
+      let minDist = 26;
+      let found = -1;
+      points.forEach((_, i) => {
+        const { x, y } = getPointCoords(i);
+        const d = Math.hypot(pos.x - x, pos.y - y);
+        if (d < minDist) {
+          minDist = d;
+          found = i;
+        }
+      });
+      return found;
+    }
+
+    // Gesture: Tap, then immediately Tap + Long Press to unlock & move
+    function handleDown(e) {
+      if (puzzleSolved) return;
+      const pos = getCanvasPos(e);
+      const idx = findNearestPoint(pos);
+      if (idx === -1) return;
+
+      const now = Date.now();
+      if (idx === lastTapIdx && (now - lastTapTime) < 550) {
+        // Second tap detected -> start short long-press timer to unlock dragging
+        activePointIdx = idx;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          isDraggingUnlocked = true;
+          drawGraph();
+        }, 280);
+      } else {
+        lastTapIdx = idx;
+        lastTapTime = now;
+        isDraggingUnlocked = false;
+        activePointIdx = -1;
+      }
+      drawGraph();
+    }
+
+    function handleMove(e) {
+      if (!isDraggingUnlocked || activePointIdx === -1 || puzzleSolved) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      const ratio = 1 - (pos.y - padTop) / plotH;
+      const rawVal = Math.max(0, Math.min(100, ratio * 100));
+      // Snap to nearest 25 step (0, 25, 50, 75, 100)
+      const snapped = steps.reduce((prev, curr) =>
+        Math.abs(curr - rawVal) < Math.abs(prev - rawVal) ? curr : prev
+      );
+      points[activePointIdx] = snapped;
+      drawGraph();
+    }
+
+    function handleUp() {
+      clearTimeout(holdTimer);
+      if (isDraggingUnlocked) {
+        isDraggingUnlocked = false;
+        activePointIdx = -1;
+        drawGraph();
+        checkSolution();
+      }
+    }
+
+    canvas.addEventListener("mousedown", handleDown);
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleUp);
+
+    canvas.addEventListener("touchstart", handleDown, { passive: false });
+    window.addEventListener("touchmove", handleMove, { passive: false });
+    window.addEventListener("touchend", handleUp);
+
+    function checkSolution() {
+      const matched = points.every((v, i) => v === targetPoints[i]);
+      if (matched && !puzzleSolved) {
+        puzzleSolved = true;
+        // Wait 2 seconds, then show fingerprint in center of same Hacker HUD screen
+        setTimeout(() => {
+          document.getElementById("fingerprintOverlay").classList.add("visible");
+        }, 2000);
+      }
+    }
+
+    drawGraph();
+
+    // Decorative live hex stream update
+    setInterval(() => {
+      const hex = Array.from({ length: 8 }, () =>
+        "0x" + Math.floor(Math.random() * 65535).toString(16).toUpperCase().padStart(4, "0")
+      ).join(" ");
+      document.getElementById("hexStream").textContent = hex;
+    }, 1100);
+
+    // ================= FINGERPRINT 5-SECOND HOLD & RAPID BRIGHTNESS SPREAD =================
+    const fpSensor = document.getElementById("fpSensor");
+    const fpText = document.getElementById("fpText");
+    const wave = document.getElementById("brightnessWave");
+    let fpHoldStart = null;
+    let fpAnimFrame = null;
+    let loginUnlocked = false;
+
+    function updateBrightnessSpread() {
+      if (!fpHoldStart || loginUnlocked) return;
+      const elapsed = (Date.now() - fpHoldStart) / 1000; // seconds
+      const progress = Math.min(elapsed / 5, 1); // 5 seconds full hold
+
+      // Rapid circular brightness expansion from fingerprint center
+      const maxScale = Math.max(window.innerWidth, window.innerHeight) / 16;
+      const currentScale = Math.pow(progress, 1.35) * maxScale;
+      wave.style.opacity = Math.min(0.25 + progress * 0.95, 1);
+      wave.style.transform = `translate(-50%, -50%) scale(${currentScale})`;
+
+      if (progress >= 1) {
+        loginUnlocked = true;
+        fpText.textContent = "ACCESS GRANTED";
+        setTimeout(() => {
+          document.getElementById("hackerScreen").style.display = "none";
+          document.getElementById("loginScreen").style.display = "flex";
+        }, 180);
+        return;
+      }
+      fpAnimFrame = requestAnimationFrame(updateBrightnessSpread);
+    }
+
+    function startFpHold(e) {
+      e.preventDefault();
+      if (loginUnlocked) return;
+      fpHoldStart = Date.now();
+      fpSensor.classList.add("holding");
+      fpText.textContent = "SCANNING...";
+      fpAnimFrame = requestAnimationFrame(updateBrightnessSpread);
+    }
+
+    function cancelFpHold() {
+      if (loginUnlocked) return;
+      fpHoldStart = null;
+      cancelAnimationFrame(fpAnimFrame);
+      fpSensor.classList.remove("holding");
+      fpText.textContent = "VERIFY BIOMETRIC";
+      wave.style.opacity = 0;
+      wave.style.transform = "translate(-50%, -50%) scale(0)";
+    }
+
+    fpSensor.addEventListener("mousedown", startFpHold);
+    window.addEventListener("mouseup", cancelFpHold);
+    fpSensor.addEventListener("touchstart", startFpHold, { passive: false });
+    window.addEventListener("touchend", cancelFpHold);
+  </script>
+
+  <!-- ================= FIREBASE AUTH & NOTES ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // IMPORTANT: Paste your stuv-wee firebaseConfig values below
     const firebaseConfig = {
-      apiKey: "AIzaSyBv2P6Cj-CDHYBCbRPktHKUjsj706W31Zs",
+      apiKey: "PASTE_YOUR_API_KEY_HERE",
       authDomain: "stuv-wee.firebaseapp.com",
       projectId: "stuv-wee",
-      storageBucket: "stuv-wee.firebasestorage.app",
-      messagingSenderId: "328382083928",
-      appId: "1:328382083928:web:ee262e6a14fbb6e4a36b2d"
+      storageBucket: "stuv-wee.appspot.com",
+      messagingSenderId: "PASTE_SENDER_ID",
+      appId: "PASTE_APP_ID"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        document.getElementById("login-area").style.display = "none";
-        document.getElementById("private-area").style.display = "block";
-        document.getElementById("error-msg").innerText = "";
-        loadNotes();
-      } else {
-        document.getElementById("login-area").style.display = "block";
-        document.getElementById("private-area").style.display = "none";
-      }
-    });
-
     window.login = async () => {
       const email = document.getElementById("email").value.trim();
       const pass = document.getElementById("password").value;
-      const errEl = document.getElementById("error-msg");
-      errEl.innerText = "";
-
-      if (!email || !pass) {
-        errEl.innerText = "Please enter both email and password.";
-        return;
-      }
-
+      const status = document.getElementById("loginStatus");
+      status.textContent = "Authenticating...";
       try {
         await signInWithEmailAndPassword(auth, email, pass);
-        document.getElementById("password").value = "";
-      } catch (e) {
-        errEl.innerText = "Invalid email or password.";
+        status.textContent = "";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
       }
     };
 
     window.logout = async () => {
       await signOut(auth);
+      location.reload(); // Resets back to Page 1 Hacker HUD
     };
 
     window.saveNote = async () => {
-      const textEl = document.getElementById("note-input");
-      const statusEl = document.getElementById("status-msg");
-      const text = textEl.value.trim();
-
-      if (!text) {
-        statusEl.innerText = "Type a note first.";
-        return;
-      }
-
+      const text = document.getElementById("noteInput").value.trim();
+      const status = document.getElementById("saveStatus");
+      if (!text || !auth.currentUser) return;
+      status.textContent = "Saving...";
       try {
-        statusEl.innerText = "Saving...";
-        await addDoc(collection(db, "privateNotes"), {
-          text: text,
+        await addDoc(collection(db, "users", auth.currentUser.uid, "notes"), {
+          text,
           createdAt: serverTimestamp()
         });
-        textEl.value = "";
-        statusEl.innerText = "Saved!";
-        await loadNotes();
-      } catch (e) {
-        statusEl.innerText = "Could not save note. Check login & Firestore rules.";
+        document.getElementById("noteInput").value = "";
+        status.textContent = "Saved!";
+        setTimeout(() => status.textContent = "", 2000);
+        loadNotes();
+      } catch (err) {
+        status.textContent = "Save failed: " + err.message;
       }
+    };
+
+    window.deleteNote = async (id) => {
+      if (!auth.currentUser) return;
+      await deleteDoc(doc(db, "users", auth.currentUser.uid, "notes", id));
+      loadNotes();
     };
 
     async function loadNotes() {
-      const listEl = document.getElementById("notes-list");
-      listEl.innerHTML = "";
-      try {
-        const q = query(collection(db, "privateNotes"), orderBy("createdAt", "desc"));
-        const snap = await getDocs(q);
-        snap.forEach((docSnap) => {
-          const item = document.createElement("div");
-          item.className = "note-item";
-
-          const textSpan = document.createElement("span");
-          textSpan.innerText = docSnap.data().text || "";
-
-          const delBtn = document.createElement("button");
-          delBtn.className = "danger";
-          delBtn.innerText = "Delete";
-          delBtn.onclick = () => deleteNote(docSnap.id);
-
-          item.appendChild(textSpan);
-          item.appendChild(delBtn);
-          listEl.appendChild(item);
-        });
-      } catch (e) {
-        listEl.innerHTML = "<p class='error-msg'>Failed to load notes.</p>";
-      }
+      const list = document.getElementById("notesList");
+      list.innerHTML = "<p class='status-msg'>Loading...</p>";
+      const q = query(collection(db, "users", auth.currentUser.uid, "notes"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      list.innerHTML = "";
+      snap.forEach((d) => {
+        const div = document.createElement("div");
+        div.className = "note-item";
+        div.innerHTML = `<span>${d.data().text.replace(/</g, "&lt;")}</span>
+                         <button class="del-btn" onclick="deleteNote('${d.id}')">Delete</button>`;
+        list.appendChild(div);
+      });
     }
 
-    window.deleteNote = async (id) => {
-      try {
-        await deleteDoc(doc(db, "privateNotes", id));
-        await loadNotes();
-      } catch (e) {
-        document.getElementById("status-msg").innerText = "Could not delete note.";
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("hackerScreen").style.display = "none";
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("notesScreen").style.display = "flex";
+        loadNotes();
       }
-    };
+    });
   </script>
 </body>
 </html>
