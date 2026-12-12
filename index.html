@@ -8,33 +8,33 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; user-select: none; -webkit-user-select: none; }
     html, body {
       width: 100%; height: 100%;
-      background: #010813;
+      background: #010711;
       color: #00f0ff;
       overflow: hidden;
     }
 
-    /* ================= PAGE 1: HACKER HUD ================= */
+    /* ================= PAGE 1: MULTI-PANEL SCI-FI HACKER HUD ================= */
     #hackerScreen {
       position: fixed; inset: 0;
       background:
-        radial-gradient(circle at 30% 50%, rgba(0, 140, 255, 0.14), transparent 60%),
-        linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-        #010813;
-      background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+        radial-gradient(circle at 50% 50%, rgba(0, 180, 255, 0.14), transparent 65%),
+        linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+        #010711;
+      background-size: 100% 100%, 24px 24px, 24px 24px, 100% 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px;
+      padding: 14px;
       z-index: 10;
     }
 
-    /* Background Decorative Cyber HUD SVG */
+    /* Rich Multi-Widget HUD Wireframe Layer */
     #bgHudSvg {
       position: absolute; inset: 0;
       width: 100%; height: 100%;
       pointer-events: none;
-      opacity: 0.42;
+      opacity: 0.72;
     }
 
     .hud-top {
@@ -42,36 +42,57 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
       z-index: 2;
-      flex-wrap: wrap;
+    }
+
+    .hud-left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 240px;
     }
 
     .hud-telemetry {
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      background: rgba(2, 16, 36, 0.72);
-      padding: 10px 14px;
-      font-size: 11px;
-      line-height: 1.55;
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.12);
-      max-width: 250px;
+      border: 1px solid rgba(0, 240, 255, 0.42);
+      background: rgba(2, 16, 36, 0.78);
+      padding: 8px 12px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.14);
     }
     .hud-telemetry .title {
-      color: #7dd3fc;
+      color: #bae6fd;
       font-weight: bold;
       border-bottom: 1px solid rgba(0, 240, 255, 0.25);
-      margin-bottom: 6px;
-      padding-bottom: 3px;
+      margin-bottom: 4px;
+      padding-bottom: 2px;
       letter-spacing: 1px;
+    }
+
+    .hud-gauges {
+      display: flex;
+      gap: 6px;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      background: rgba(2, 14, 32, 0.74);
+      padding: 6px 8px;
+      font-size: 9.5px;
+      color: #7dd3fc;
+    }
+    .gauge-pill {
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 999px;
+      padding: 3px 6px;
+      text-align: center;
     }
 
     /* Top-Right Interactive 4-Dot Graph Box */
     .graph-panel {
       margin-left: auto;
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      background: rgba(2, 14, 32, 0.84);
-      padding: 10px 12px;
-      box-shadow: 0 0 22px rgba(0, 240, 255, 0.18);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      background: rgba(2, 14, 32, 0.86);
+      padding: 9px 11px;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.2);
       backdrop-filter: blur(4px);
     }
     .graph-header {
@@ -79,7 +100,7 @@
       justify-content: space-between;
       font-size: 10px;
       color: #7dd3fc;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       letter-spacing: 1px;
     }
     #telemetryGraph {
@@ -94,15 +115,30 @@
       justify-content: space-between;
       align-items: flex-end;
       font-size: 10px;
-      color: rgba(0, 240, 255, 0.65);
+      color: rgba(0, 240, 255, 0.72);
       z-index: 2;
       pointer-events: none;
     }
     .hex-stream {
-      max-width: 55%;
+      max-width: 60%;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
+    }
+
+    /* 4th-Photo Style Full-Screen Spreading Circuit Lines SVG */
+    #circuitSpreadSvg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 22;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #circuitSpreadSvg.active {
+      opacity: 1;
     }
 
     /* Center Fingerprint Modal Overlay (Same Screen) */
@@ -112,8 +148,8 @@
       transform: translate(-50%, -50%) scale(0.85);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.5s ease, transform 0.5s ease;
-      z-index: 25;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 26;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -127,8 +163,8 @@
 
     .fp-sensor-wrap {
       position: relative;
-      width: 140px;
-      height: 140px;
+      width: 136px;
+      height: 136px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -137,48 +173,47 @@
       border-radius: 50%;
     }
     .fp-svg {
-      width: 136px;
-      height: 136px;
-      filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.75));
+      width: 132px;
+      height: 132px;
+      filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.85));
       transition: transform 0.2s ease, filter 0.2s ease;
     }
     .fp-sensor-wrap.holding .fp-svg {
       transform: scale(1.06);
-      filter: drop-shadow(0 0 24px #ffffff) drop-shadow(0 0 38px #00f0ff);
+      filter: drop-shadow(0 0 26px #ffffff) drop-shadow(0 0 42px #00f0ff);
     }
     .fp-nerve {
       stroke: #00f0ff;
-      stroke-width: 1.5;
+      stroke-width: 1.6;
       fill: none;
-      opacity: 0.65;
-      transition: stroke 0.2s, opacity 0.2s;
+      opacity: 0.75;
     }
     .fp-sensor-wrap.holding .fp-nerve {
       stroke: #ffffff;
       opacity: 1;
     }
     .fp-label {
-      margin-top: 8px;
+      margin-top: 6px;
       font-size: 11px;
       letter-spacing: 2px;
-      color: #7dd3fc;
-      text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
-      background: rgba(1, 12, 28, 0.8);
+      color: #bae6fd;
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.85);
+      background: rgba(1, 12, 28, 0.85);
       padding: 3px 10px;
-      border: 1px solid rgba(0, 240, 255, 0.35);
+      border: 1px solid rgba(0, 240, 255, 0.4);
     }
 
     /* Fullscreen Rapid Brightness Spread Wave */
     #brightnessWave {
       position: fixed;
       top: 50%; left: 50%;
-      width: 40px; height: 40px;
+      width: 44px; height: 44px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #7dd3fc 40%, #00f0ff 75%, rgba(0, 240, 255, 0) 100%);
+      background: radial-gradient(circle, #ffffff 0%, #bae6fd 38%, #00f0ff 72%, rgba(0, 240, 255, 0) 100%);
       transform: translate(-50%, -50%) scale(0);
       opacity: 0;
       pointer-events: none;
-      z-index: 40;
+      z-index: 35;
     }
 
     /* ================= PAGE 2: UNIQUE CYBER LOGIN ================= */
@@ -196,11 +231,11 @@
       position: relative;
       width: 100%;
       max-width: 400px;
-      background: rgba(6, 22, 46, 0.85);
-      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(6, 22, 46, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.45);
       border-radius: 18px;
       padding: 34px 26px;
-      box-shadow: 0 0 40px rgba(0, 240, 255, 0.16), inset 0 0 20px rgba(0, 240, 255, 0.06);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.18), inset 0 0 20px rgba(0, 240, 255, 0.06);
       backdrop-filter: blur(14px);
     }
     .cyber-login-card::before {
@@ -359,38 +394,67 @@
 </head>
 <body>
 
-  <!-- ================= PAGE 1: BLUE HACKER HUD ================= -->
+  <!-- ================= PAGE 1: MULTI-PANEL HACKER HUD ================= -->
   <div id="hackerScreen">
-    <!-- Decorative Cyber Wireframe Background -->
-    <svg id="bgHudSvg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice">
+    <!-- Multi-Widget Sci-Fi HUD Background -->
+    <svg id="bgHudSvg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <radialGradient id="cyberGlow" cx="35%" cy="50%" r="45%">
-          <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.35"/>
+        <radialGradient id="centerAura" cx="50%" cy="50%" r="45%">
+          <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.24"/>
           <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <circle cx="330" cy="300" r="220" fill="url(#cyberGlow)" />
-      <!-- Concentric HUD Rings -->
-      <circle cx="330" cy="300" r="185" fill="none" stroke="#00f0ff" stroke-width="1" stroke-dasharray="14 8" />
-      <circle cx="330" cy="300" r="145" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="40 15 6 15" />
-      <circle cx="330" cy="300" r="105" fill="none" stroke="#00f0ff" stroke-width="0.8" />
-      <!-- Cyber Mesh Lines -->
-      <path d="M80,140 L210,210 L330,195 L450,230 L620,160" fill="none" stroke="#00f0ff" stroke-width="0.9"/>
-      <path d="M90,440 L230,370 L330,405 L470,360 L660,430" fill="none" stroke="#00f0ff" stroke-width="0.9"/>
-      <path d="M210,210 L230,370 M330,195 L330,405 M450,230 L470,360" fill="none" stroke="#0284c7" stroke-width="0.8"/>
-      <!-- Crosshairs -->
-      <line x1="120" y1="300" x2="540" y2="300" stroke="#00f0ff" stroke-width="0.6" stroke-dasharray="4 6"/>
-      <line x1="330" y1="90" x2="330" y2="510" stroke="#00f0ff" stroke-width="0.6" stroke-dasharray="4 6"/>
+
+      <!-- Center Radar & Wireframe Rings -->
+      <circle cx="600" cy="360" r="240" fill="url(#centerAura)" />
+      <circle cx="600" cy="360" r="205" fill="none" stroke="#00f0ff" stroke-width="1" stroke-dasharray="16 8" />
+      <circle cx="600" cy="360" r="162" fill="none" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="48 14 8 14" />
+      <circle cx="600" cy="360" r="118" fill="none" stroke="#00f0ff" stroke-width="0.9" />
+      <polygon points="600,175 760,268 760,452 600,545 440,452 440,268" fill="none" stroke="rgba(0,240,255,0.28)" stroke-width="1" />
+
+      <!-- Left Circular HUD Dial & Vertical Sliders -->
+      <circle cx="155" cy="395" r="78" fill="none" stroke="#00f0ff" stroke-width="1.2" stroke-dasharray="12 6" />
+      <circle cx="155" cy="395" r="54" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="70 25" />
+      <circle cx="155" cy="395" r="28" fill="none" stroke="#00f0ff" stroke-width="0.9" />
+      <rect x="65" y="505" width="180" height="125" rx="6" fill="rgba(2,16,36,0.45)" stroke="rgba(0,240,255,0.35)" />
+      <line x1="95" y1="522" x2="95" y2="612" stroke="#00f0ff" stroke-width="1.2"/>
+      <line x1="135" y1="522" x2="135" y2="612" stroke="#00f0ff" stroke-width="1.2"/>
+      <line x1="175" y1="522" x2="175" y2="612" stroke="#00f0ff" stroke-width="1.2"/>
+      <line x1="215" y1="522" x2="215" y2="612" stroke="#00f0ff" stroke-width="1.2"/>
+      <rect x="89" y="542" width="12" height="6" fill="#00f0ff"/>
+      <rect x="129" y="575" width="12" height="6" fill="#00f0ff"/>
+      <rect x="169" y="534" width="12" height="6" fill="#00f0ff"/>
+      <rect x="209" y="562" width="12" height="6" fill="#00f0ff"/>
+
+      <!-- Right Matrix & Dial Cluster -->
+      <rect x="920" y="340" width="215" height="135" rx="6" fill="rgba(2,16,36,0.45)" stroke="rgba(0,240,255,0.35)" />
+      <line x1="935" y1="368" x2="1120" y2="368" stroke="rgba(0,240,255,0.28)"/>
+      <line x1="935" y1="398" x2="1120" y2="398" stroke="rgba(0,240,255,0.28)"/>
+      <line x1="935" y1="428" x2="1120" y2="428" stroke="rgba(0,240,255,0.28)"/>
+      <circle cx="965" cy="545" r="24" fill="none" stroke="#00f0ff" stroke-width="1.2" stroke-dasharray="14 6"/>
+      <circle cx="1028" cy="545" r="24" fill="none" stroke="#00f0ff" stroke-width="1.2" stroke-dasharray="22 8"/>
+      <circle cx="1091" cy="545" r="24" fill="none" stroke="#00f0ff" stroke-width="1.2" stroke-dasharray="10 5"/>
+
+      <!-- Connecting HUD Bus Lines -->
+      <path d="M233,395 L340,395 L440,360 M760,360 L860,395 L920,395" fill="none" stroke="#00f0ff" stroke-width="1" />
+      <path d="M245,565 L350,565 L440,452 M760,452 L855,545 L941,545" fill="none" stroke="#0284c7" stroke-width="1" />
     </svg>
 
-    <!-- Top Row: System Panel + Top-Right 4-Dot Graph -->
+    <!-- Top Row: Left Telemetry + Gauge Pills, Right 4-Dot Graph -->
     <div class="hud-top">
-      <div class="hud-telemetry">
-        <div class="title">SYS.NET // NODE_09</div>
-        <div>KERNEL: 6.8.12-SEC</div>
-        <div>PACKET_LOSS: 0.002%</div>
-        <div>ENCRYPTION: AES-256-GCM</div>
-        <div>FIREWALL: ACTIVE</div>
+      <div class="hud-left-stack">
+        <div class="hud-telemetry">
+          <div class="title">SYS.NET // NODE_09</div>
+          <div>KERNEL: 6.8.12-SEC</div>
+          <div>PACKET_LOSS: 0.002%</div>
+          <div>ENCRYPTION: AES-256-GCM</div>
+          <div>FIREWALL: ACTIVE</div>
+        </div>
+        <div class="hud-gauges">
+          <div class="gauge-pill">CPU 84%</div>
+          <div class="gauge-pill">NET 92%</div>
+          <div class="gauge-pill">SEC 99%</div>
+        </div>
       </div>
 
       <!-- Top-Right 4-Dot Graph -->
@@ -409,11 +473,50 @@
       <div>NET.STATUS // ONLINE</div>
     </div>
 
-    <!-- Center Fingerprint Overlay (Appears 2s after Graph = 75, 50, 100, 0) -->
+    <!-- 4th-Photo Style Full-Screen Spreading Circuit Lines -->
+    <svg id="circuitSpreadSvg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+      <g id="circuitLinesGroup" stroke="#00f0ff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="spread-path" d="M535,345 L455,265 L270,265 L210,205 L40,205" />
+        <path class="spread-path" d="M525,365 L410,365 L350,305 L120,305 L70,255 L0,255" />
+        <path class="spread-path" d="M525,385 L430,385 L370,445 L160,445 L100,505 L0,505" />
+        <path class="spread-path" d="M538,408 L465,480 L250,480 L190,540 L55,540" />
+        <path class="spread-path" d="M555,425 L495,555 L280,555 L220,615 L45,615" />
+
+        <path class="spread-path" d="M665,345 L745,265 L930,265 L990,205 L1160,205" />
+        <path class="spread-path" d="M675,365 L790,365 L850,305 L1080,305 L1130,255 L1200,255" />
+        <path class="spread-path" d="M675,385 L770,385 L830,445 L1040,445 L1100,505 L1200,505" />
+        <path class="spread-path" d="M662,408 L735,480 L950,480 L1010,540 L1145,540" />
+        <path class="spread-path" d="M645,425 L705,555 L920,555 L980,615 L1155,615" />
+
+        <path class="spread-path" d="M575,305 L535,215 L535,95 L485,45 L485,0" />
+        <path class="spread-path" d="M625,305 L665,215 L665,95 L715,45 L715,0" />
+        <path class="spread-path" d="M575,435 L535,545 L535,645 L485,700" />
+        <path class="spread-path" d="M625,435 L665,545 L665,645 L715,700" />
+      </g>
+      <g id="circuitNodesGroup" fill="#bae6fd">
+        <circle cx="270" cy="265" r="4.5" />
+        <circle cx="40" cy="205" r="5" />
+        <circle cx="120" cy="305" r="4.5" />
+        <circle cx="160" cy="445" r="4.5" />
+        <circle cx="250" cy="480" r="4.5" />
+        <circle cx="55" cy="540" r="5" />
+        <circle cx="930" cy="265" r="4.5" />
+        <circle cx="1160" cy="205" r="5" />
+        <circle cx="1080" cy="305" r="4.5" />
+        <circle cx="1040" cy="445" r="4.5" />
+        <circle cx="950" cy="480" r="4.5" />
+        <circle cx="1145" cy="540" r="5" />
+        <circle cx="535" cy="95" r="4.5" />
+        <circle cx="665" cy="95" r="4.5" />
+        <circle cx="535" cy="645" r="4.5" />
+        <circle cx="665" cy="645" r="4.5" />
+      </g>
+    </svg>
+
+    <!-- Center Fingerprint Overlay (Same Screen) -->
     <div id="fingerprintOverlay">
       <div class="fp-sensor-wrap" id="fpSensor">
         <svg class="fp-svg" viewBox="0 0 160 160">
-          <!-- Side Circuit / Nerve Lines -->
           <path class="fp-nerve" d="M42,80 L16,80 L6,68 M44,64 L22,50 L10,50 M44,96 L22,110 L10,110" />
           <path class="fp-nerve" d="M118,80 L144,80 L154,68 M116,64 L138,50 L150,50 M116,96 L138,110 L150,110" />
           <path class="fp-nerve" d="M80,38 L80,14 L68,6 M80,122 L80,146 L92,154" />
@@ -426,10 +529,8 @@
           <circle cx="68" cy="6" r="2.5" fill="#00f0ff"/>
           <circle cx="92" cy="154" r="2.5" fill="#00f0ff"/>
 
-          <!-- Outer Scanner Ring -->
-          <circle cx="80" cy="80" r="42" fill="rgba(0, 240, 255, 0.08)" stroke="#00f0ff" stroke-width="1.6" stroke-dasharray="10 5" />
+          <circle cx="80" cy="80" r="42" fill="rgba(0, 240, 255, 0.1)" stroke="#00f0ff" stroke-width="1.6" stroke-dasharray="10 5" />
 
-          <!-- Human Fingerprint Ridges -->
           <g fill="none" stroke="#00f0ff" stroke-width="2.1" stroke-linecap="round">
             <path d="M62,64 C66,52 94,52 98,64" />
             <path d="M57,74 C60,46 100,46 103,74" />
@@ -487,12 +588,11 @@
     </div>
   </div>
 
-  <!-- ================= GRAPH + FINGERPRINT + BRIGHTNESS LOGIC ================= -->
+  <!-- ================= GRAPH + CIRCUIT SPREAD + BRIGHTNESS LOGIC ================= -->
   <script>
     const canvas = document.getElementById("telemetryGraph");
     const ctx = canvas.getContext("2d");
 
-    // Default values: 50, 75, 50, 100 | Target values: 75, 50, 100, 0
     let points = [50, 75, 50, 100];
     const targetPoints = [75, 50, 100, 0];
     const steps = [0, 25, 50, 75, 100];
@@ -520,7 +620,6 @@
     function drawGraph() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Horizontal Grid Lines + Both Side Numbers (0, 25, 50, 75, 100)
       ctx.font = "10px Courier New";
       ctx.textBaseline = "middle";
 
@@ -533,17 +632,14 @@
         ctx.lineTo(canvas.width - padRight, y);
         ctx.stroke();
 
-        // Left numbers
         ctx.fillStyle = "#7dd3fc";
         ctx.textAlign = "right";
         ctx.fillText(val.toString(), padLeft - 7, y);
 
-        // Right numbers
         ctx.textAlign = "left";
         ctx.fillText(val.toString(), canvas.width - padRight + 7, y);
       });
 
-      // Vertical Axis Lines
       ctx.strokeStyle = "rgba(0, 240, 255, 0.45)";
       ctx.beginPath();
       ctx.moveTo(padLeft, padTop);
@@ -552,7 +648,6 @@
       ctx.lineTo(canvas.width - padRight, canvas.height - padBottom);
       ctx.stroke();
 
-      // Connecting Graph Line
       ctx.strokeStyle = "#00f0ff";
       ctx.lineWidth = 2.2;
       ctx.shadowColor = "#00f0ff";
@@ -566,7 +661,6 @@
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      // 4 Nodes (Dots)
       points.forEach((val, i) => {
         const { x, y } = getPointCoords(i);
         const isUnlocked = (i === activePointIdx && isDraggingUnlocked);
@@ -614,7 +708,6 @@
       return found;
     }
 
-    // Gesture: Tap, then immediately Tap + Long Press to unlock & move
     function handleDown(e) {
       if (puzzleSolved) return;
       const pos = getCanvasPos(e);
@@ -623,7 +716,6 @@
 
       const now = Date.now();
       if (idx === lastTapIdx && (now - lastTapTime) < 550) {
-        // Second tap detected -> start short long-press timer to unlock dragging
         activePointIdx = idx;
         clearTimeout(holdTimer);
         holdTimer = setTimeout(() => {
@@ -645,7 +737,6 @@
       const pos = getCanvasPos(e);
       const ratio = 1 - (pos.y - padTop) / plotH;
       const rawVal = Math.max(0, Math.min(100, ratio * 100));
-      // Snap to nearest 25 step (0, 25, 50, 75, 100)
       const snapped = steps.reduce((prev, curr) =>
         Math.abs(curr - rawVal) < Math.abs(prev - rawVal) ? curr : prev
       );
@@ -675,7 +766,6 @@
       const matched = points.every((v, i) => v === targetPoints[i]);
       if (matched && !puzzleSolved) {
         puzzleSolved = true;
-        // Wait 2 seconds, then show fingerprint in center of same Hacker HUD screen
         setTimeout(() => {
           document.getElementById("fingerprintOverlay").classList.add("visible");
         }, 2000);
@@ -684,7 +774,6 @@
 
     drawGraph();
 
-    // Decorative live hex stream update
     setInterval(() => {
       const hex = Array.from({ length: 8 }, () =>
         "0x" + Math.floor(Math.random() * 65535).toString(16).toUpperCase().padStart(4, "0")
@@ -692,23 +781,50 @@
       document.getElementById("hexStream").textContent = hex;
     }, 1100);
 
-    // ================= FINGERPRINT 5-SECOND HOLD & RAPID BRIGHTNESS SPREAD =================
+    // ================= FINGERPRINT + 4TH-PHOTO CIRCUIT SPREAD + BRIGHTNESS WAVE =================
     const fpSensor = document.getElementById("fpSensor");
     const fpText = document.getElementById("fpText");
     const wave = document.getElementById("brightnessWave");
+    const circuitSvg = document.getElementById("circuitSpreadSvg");
+    const spreadPaths = document.querySelectorAll(".spread-path");
+    const circuitNodes = document.querySelectorAll("#circuitNodesGroup circle");
+
+    spreadPaths.forEach((path) => {
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = len;
+      path.style.strokeDashoffset = len;
+    });
+    circuitNodes.forEach((node) => {
+      node.style.opacity = "0";
+    });
+
+    function setCircuitProgress(progress) {
+      spreadPaths.forEach((path) => {
+        const len = path.getTotalLength();
+        path.style.strokeDashoffset = len * (1 - progress);
+        path.style.stroke = progress > 0.7 ? "#ffffff" : "#00f0ff";
+      });
+      circuitNodes.forEach((node, idx) => {
+        const threshold = 0.25 + (idx % 6) * 0.1;
+        node.style.opacity = progress >= threshold ? "1" : "0";
+      });
+    }
+
     let fpHoldStart = null;
     let fpAnimFrame = null;
     let loginUnlocked = false;
 
     function updateBrightnessSpread() {
       if (!fpHoldStart || loginUnlocked) return;
-      const elapsed = (Date.now() - fpHoldStart) / 1000; // seconds
-      const progress = Math.min(elapsed / 5, 1); // 5 seconds full hold
+      const elapsed = (Date.now() - fpHoldStart) / 1000;
+      const progress = Math.min(elapsed / 5, 1);
 
-      // Rapid circular brightness expansion from fingerprint center
+      circuitSvg.classList.add("active");
+      setCircuitProgress(progress);
+
       const maxScale = Math.max(window.innerWidth, window.innerHeight) / 16;
       const currentScale = Math.pow(progress, 1.35) * maxScale;
-      wave.style.opacity = Math.min(0.25 + progress * 0.95, 1);
+      wave.style.opacity = Math.min(0.2 + progress * 0.95, 1);
       wave.style.transform = `translate(-50%, -50%) scale(${currentScale})`;
 
       if (progress >= 1) {
@@ -738,6 +854,8 @@
       cancelAnimationFrame(fpAnimFrame);
       fpSensor.classList.remove("holding");
       fpText.textContent = "VERIFY BIOMETRIC";
+      circuitSvg.classList.remove("active");
+      setCircuitProgress(0);
       wave.style.opacity = 0;
       wave.style.transform = "translate(-50%, -50%) scale(0)";
     }
@@ -754,12 +872,11 @@
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // IMPORTANT: Paste your stuv-wee firebaseConfig values below
     const firebaseConfig = {
       apiKey: "AIzaSyBv2P6Cj-CDHYBCbRPktHKUjsj706W31Zs",
       authDomain: "stuv-wee.firebaseapp.com",
       projectId: "stuv-wee",
-      storageBucket: "stuv-wee.appspot.com",
+      storageBucket: "stuv-wee.firebasestorage.app",
       messagingSenderId: "328382083928",
       appId: "1:328382083928:web:ee262e6a14fbb6e4a36b2d"
     };
@@ -783,7 +900,7 @@
 
     window.logout = async () => {
       await signOut(auth);
-      location.reload(); // Resets back to Page 1 Hacker HUD
+      location.reload();
     };
 
     window.saveNote = async () => {
