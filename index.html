@@ -52,538 +52,317 @@
       text-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
     }
 
-    /* Left Column */
     .left-col {
-      grid-column: 1;
-      grid-row: 1 / 3;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
+      grid-column: 1; grid-row: 1 / 3;
+      display: flex; flex-direction: column; gap: 8px; min-height: 0;
     }
-
-    .sys-stats {
-      font-size: 10px;
-      line-height: 1.45;
-      color: #bae6fd;
-    }
-
-    .mini-meters {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      margin-top: 6px;
-    }
+    .sys-stats { font-size: 10px; line-height: 1.45; color: #bae6fd; }
+    .mini-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
     .meter-chip {
-      border: 1px solid rgba(56, 248, 255, 0.55);
-      background: rgba(0, 240, 255, 0.12);
-      border-radius: 4px;
-      padding: 4px 2px;
-      text-align: center;
-      font-size: 9px;
-      color: #ffffff;
-      text-shadow: 0 0 6px #00f0ff;
+      border: 1px solid rgba(56, 248, 255, 0.55); background: rgba(0, 240, 255, 0.12);
+      border-radius: 4px; padding: 4px 2px; text-align: center; font-size: 9px; color: #ffffff; text-shadow: 0 0 6px #00f0ff;
     }
 
-    /* Interactive Movable Vertical Sliders */
-    .faders-wrap {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      height: 112px;
-      touch-action: none;
-    }
-    .fader-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      height: 100%;
-    }
+    .faders-wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; height: 112px; touch-action: none; }
+    .fader-col { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; }
     .fader-track {
-      position: relative;
-      width: 14px;
-      flex: 1;
-      margin: 4px 0;
-      background: rgba(0, 240, 255, 0.14);
-      border: 1px solid rgba(56, 248, 255, 0.5);
-      border-radius: 7px;
-      cursor: ns-resize;
+      position: relative; width: 14px; flex: 1; margin: 4px 0;
+      background: rgba(0, 240, 255, 0.14); border: 1px solid rgba(56, 248, 255, 0.5); border-radius: 7px; cursor: ns-resize;
     }
     .fader-fill {
-      position: absolute;
-      bottom: 0; left: 0; right: 0;
-      height: 50%;
-      background: linear-gradient(to top, rgba(0, 240, 255, 0.45), rgba(224, 242, 254, 0.85));
-      border-radius: 6px;
-      pointer-events: none;
+      position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
+      background: linear-gradient(to top, rgba(0, 240, 255, 0.45), rgba(224, 242, 254, 0.85)); border-radius: 6px; pointer-events: none;
     }
     .fader-thumb {
-      position: absolute;
-      left: -4px; right: -4px;
-      height: 8px;
-      background: #ffffff;
-      border: 1px solid #00f0ff;
-      box-shadow: 0 0 10px #00f0ff;
-      border-radius: 2px;
-      transform: translateY(50%);
-      pointer-events: none;
+      position: absolute; left: -4px; right: -4px; height: 8px;
+      background: #ffffff; border: 1px solid #00f0ff; box-shadow: 0 0 10px #00f0ff;
+      border-radius: 2px; transform: translateY(50%); pointer-events: none;
     }
     .fader-val { font-size: 8.5px; color: #7dd3fc; }
 
-    /* Interactive Toggle Switches */
-    .switches-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 5px;
-    }
+    .switches-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
     .toy-switch {
-      border: 1px solid rgba(56, 248, 255, 0.45);
-      background: rgba(2, 16, 38, 0.9);
-      color: #7dd3fc;
-      font-size: 8.5px;
-      padding: 5px 6px;
-      border-radius: 4px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: all 0.15s ease;
+      border: 1px solid rgba(56, 248, 255, 0.45); background: rgba(2, 16, 38, 0.9); color: #7dd3fc;
+      font-size: 8.5px; padding: 5px 6px; border-radius: 4px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; transition: all 0.15s ease;
     }
     .toy-switch.on {
-      background: rgba(0, 240, 255, 0.25);
-      border-color: #ffffff;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.25); border-color: #ffffff; color: #ffffff; box-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
     }
-    .sw-dot {
-      width: 7px; height: 7px;
-      border-radius: 50%;
-      background: #0369a1;
-    }
-    .toy-switch.on .sw-dot {
-      background: #ffffff;
-      box-shadow: 0 0 8px #00f0ff;
-    }
+    .sw-dot { width: 7px; height: 7px; border-radius: 50%; background: #0369a1; }
+    .toy-switch.on .sw-dot { background: #ffffff; box-shadow: 0 0 8px #00f0ff; }
 
-    /* Center Stage with Bright Radar + Interactive Node Grid */
-    .center-stage {
-      grid-column: 2;
-      grid-row: 1 / 3;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    #bgHudSvg {
-      position: absolute;
-      width: 100%; height: 100%;
-      pointer-events: none;
-      opacity: 0.9;
-      filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.35));
-    }
-
-    /* Interactive Movable / Clickable Toy Nodes around Center */
-    .toy-node-cluster {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      z-index: 3;
-      pointer-events: none;
-    }
+    .center-stage { grid-column: 2; grid-row: 1 / 3; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    #bgHudSvg { position: absolute; width: 100%; height: 100%; pointer-events: none; opacity: 0.9; filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.35)); }
+    .toy-node-cluster { position: relative; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
     .toy-orb {
-      position: absolute;
-      width: 44px; height: 44px;
-      border-radius: 50%;
-      border: 1.5px solid #38f8ff;
-      background: radial-gradient(circle, rgba(224, 242, 254, 0.35), rgba(0, 240, 255, 0.12));
-      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
-      color: #ffffff;
-      font-size: 8.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      pointer-events: auto;
-      touch-action: none;
-      text-shadow: 0 0 6px #00f0ff;
+      position: absolute; width: 44px; height: 44px; border-radius: 50%;
+      border: 1.5px solid #38f8ff; background: radial-gradient(circle, rgba(224, 242, 254, 0.35), rgba(0, 240, 255, 0.12));
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.45); color: #ffffff; font-size: 8.5px;
+      display: flex; align-items: center; justify-content: center; cursor: grab; pointer-events: auto; touch-action: none; text-shadow: 0 0 6px #00f0ff;
     }
-    .toy-orb:active {
-      cursor: grabbing;
-      border-color: #ffffff;
-      box-shadow: 0 0 22px #ffffff;
-    }
+    .toy-orb:active { cursor: grabbing; border-color: #ffffff; box-shadow: 0 0 22px #ffffff; }
 
-    /* Right Column: Graph + Rotary Dials + Live Matrix */
-    .right-col {
-      grid-column: 3;
-      grid-row: 1 / 3;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
-    }
-
+    .right-col { grid-column: 3; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
     .graph-panel {
-      border: 1px solid #38f8ff;
-      background: rgba(2, 18, 42, 0.92);
-      padding: 7px 9px;
-      border-radius: 6px;
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.32);
+      border: 1px solid #38f8ff; background: rgba(2, 18, 42, 0.92); padding: 7px 9px; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 240, 255, 0.32);
     }
-    .graph-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
-      color: #e0f2fe;
-      margin-bottom: 2px;
-      letter-spacing: 0.8px;
-    }
-    #telemetryGraph {
-      display: block;
-      width: 100%;
-      height: auto;
-      touch-action: none;
-      cursor: pointer;
-    }
+    .graph-header { display: flex; justify-content: space-between; font-size: 9.5px; color: #e0f2fe; margin-bottom: 2px; letter-spacing: 0.8px; }
+    #telemetryGraph { display: block; width: 100%; height: auto; touch-action: none; cursor: pointer; }
 
-    /* Interactive Rotary Knobs */
-    .knobs-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      text-align: center;
-      touch-action: none;
-    }
-    .knob-item {
-      border: 1px solid rgba(56, 248, 255, 0.42);
-      background: rgba(2, 15, 36, 0.85);
-      border-radius: 5px;
-      padding: 6px 4px;
-    }
+    .knobs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; touch-action: none; }
+    .knob-item { border: 1px solid rgba(56, 248, 255, 0.42); background: rgba(2, 15, 36, 0.85); border-radius: 5px; padding: 6px 4px; }
     .knob-dial {
-      width: 42px; height: 42px;
-      margin: 0 auto 4px;
-      border-radius: 50%;
-      border: 2px solid #38f8ff;
+      width: 42px; height: 42px; margin: 0 auto 4px; border-radius: 50%; border: 2px solid #38f8ff;
       background: radial-gradient(circle at 35% 35%, rgba(0, 240, 255, 0.35), rgba(2, 12, 28, 0.95));
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
-      position: relative;
-      cursor: pointer;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35); position: relative; cursor: pointer;
     }
     .knob-pointer {
-      position: absolute;
-      top: 3px; left: 50%;
-      width: 2px; height: 14px;
-      background: #ffffff;
-      box-shadow: 0 0 8px #ffffff;
-      transform-origin: 50% 18px;
-      transform: translateX(-50%) rotate(0deg);
+      position: absolute; top: 3px; left: 50%; width: 2px; height: 14px; background: #ffffff; box-shadow: 0 0 8px #ffffff;
+      transform-origin: 50% 18px; transform: translateX(-50%) rotate(0deg);
     }
     .knob-label { font-size: 8.5px; color: #bae6fd; }
 
-    /* Animated Signal Bars */
-    .bars-grid {
-      display: grid;
-      grid-template-columns: repeat(14, 1fr);
-      align-items: end;
-      gap: 3px;
-      height: 46px;
-      padding-top: 4px;
-    }
+    .bars-grid { display: grid; grid-template-columns: repeat(14, 1fr); align-items: end; gap: 3px; height: 46px; padding-top: 4px; }
     .sig-bar {
-      background: linear-gradient(to top, #0284c7, #38f8ff, #ffffff);
-      border-radius: 2px 2px 0 0;
-      height: 40%;
-      transition: height 0.25s ease;
-      box-shadow: 0 0 6px rgba(0, 240, 255, 0.45);
+      background: linear-gradient(to top, #0284c7, #38f8ff, #ffffff); border-radius: 2px 2px 0 0; height: 40%; transition: height 0.25s ease; box-shadow: 0 0 6px rgba(0, 240, 255, 0.45);
     }
 
-    /* Bottom Full-Width Strip */
     .bottom-strip {
-      grid-column: 1 / 4;
-      grid-row: 3;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 9.5px;
-      color: #bae6fd;
-      padding: 6px 10px;
-      z-index: 2;
+      grid-column: 1 / 4; grid-row: 3; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 9.5px; color: #bae6fd; padding: 6px 10px; z-index: 2;
     }
-    .hex-stream {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      color: #38f8ff;
-    }
+    .hex-stream { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #38f8ff; }
 
-    /* 4th-Photo Style Full-Screen Spreading Circuit Lines SVG */
-    #circuitSpreadSvg {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 22;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-    #circuitSpreadSvg.active {
-      opacity: 1;
-    }
+    #circuitSpreadSvg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 22; opacity: 0; transition: opacity 0.25s ease; }
+    #circuitSpreadSvg.active { opacity: 1; }
 
-    /* Center Fingerprint Modal Overlay (Same Screen) */
     #fingerprintOverlay {
-      position: fixed;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%) scale(0.85);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.45s ease, transform 0.45s ease;
-      z-index: 26;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.85);
+      opacity: 0; pointer-events: none; transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 26; display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    #fingerprintOverlay.visible {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-      pointer-events: auto;
-    }
-
-    .fp-sensor-wrap {
-      position: relative;
-      width: 136px;
-      height: 136px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      touch-action: none;
-      border-radius: 50%;
-    }
-    .fp-svg {
-      width: 132px;
-      height: 132px;
-      filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.95));
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
-    .fp-sensor-wrap.holding .fp-svg {
-      transform: scale(1.06);
-      filter: drop-shadow(0 0 28px #ffffff) drop-shadow(0 0 44px #00f0ff);
-    }
-    .fp-nerve {
-      stroke: #00f0ff;
-      stroke-width: 1.7;
-      fill: none;
-      opacity: 0.8;
-    }
-    .fp-sensor-wrap.holding .fp-nerve {
-      stroke: #ffffff;
-      opacity: 1;
-    }
+    #fingerprintOverlay.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
+    .fp-sensor-wrap { position: relative; width: 136px; height: 136px; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none; border-radius: 50%; }
+    .fp-svg { width: 132px; height: 132px; filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.95)); transition: transform 0.2s ease, filter 0.2s ease; }
+    .fp-sensor-wrap.holding .fp-svg { transform: scale(1.06); filter: drop-shadow(0 0 28px #ffffff) drop-shadow(0 0 44px #00f0ff); }
+    .fp-nerve { stroke: #00f0ff; stroke-width: 1.7; fill: none; opacity: 0.8; }
+    .fp-sensor-wrap.holding .fp-nerve { stroke: #ffffff; opacity: 1; }
     .fp-label {
-      margin-top: 6px;
-      font-size: 11px;
-      letter-spacing: 2px;
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(0, 240, 255, 0.95);
-      background: rgba(1, 14, 32, 0.9);
-      padding: 3px 10px;
-      border: 1px solid #38f8ff;
+      margin-top: 6px; font-size: 11px; letter-spacing: 2px; color: #ffffff; text-shadow: 0 0 10px rgba(0, 240, 255, 0.95);
+      background: rgba(1, 14, 32, 0.9); padding: 3px 10px; border: 1px solid #38f8ff;
     }
 
-    /* Fullscreen Rapid Brightness Spread Wave */
     #brightnessWave {
-      position: fixed;
-      top: 50%; left: 50%;
-      width: 44px; height: 44px;
-      border-radius: 50%;
+      position: fixed; top: 50%; left: 50%; width: 44px; height: 44px; border-radius: 50%;
       background: radial-gradient(circle, #ffffff 0%, #bae6fd 38%, #00f0ff 72%, rgba(0, 240, 255, 0) 100%);
-      transform: translate(-50%, -50%) scale(0);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 35;
+      transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none; z-index: 35;
     }
 
     /* ================= PAGE 2: UNIQUE CYBER LOGIN ================= */
     #loginScreen {
       position: fixed; inset: 0;
       background: radial-gradient(circle at 50% 25%, #071d3a 0%, #020813 70%);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 50;
+      display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50;
       font-family: 'Segoe UI', system-ui, sans-serif;
     }
     .cyber-login-card {
-      position: relative;
-      width: 100%;
-      max-width: 400px;
-      background: rgba(6, 22, 46, 0.88);
-      border: 1px solid rgba(0, 240, 255, 0.45);
-      border-radius: 18px;
-      padding: 34px 26px;
-      box-shadow: 0 0 40px rgba(0, 240, 255, 0.18), inset 0 0 20px rgba(0, 240, 255, 0.06);
-      backdrop-filter: blur(14px);
+      position: relative; width: 100%; max-width: 400px;
+      background: rgba(6, 22, 46, 0.88); border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 18px; padding: 34px 26px;
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.18), inset 0 0 20px rgba(0, 240, 255, 0.06); backdrop-filter: blur(14px);
     }
     .cyber-login-card::before {
-      content: "";
-      position: absolute;
-      top: -1px; left: 22%; right: 22%;
-      height: 3px;
+      content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 3px;
       background: linear-gradient(90deg, transparent, #00f0ff, transparent);
     }
     .shield-badge {
-      width: 64px; height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 16px;
+      width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 16px;
       background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(59, 130, 246, 0.2));
-      border: 1px solid rgba(0, 240, 255, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      border: 1px solid rgba(0, 240, 255, 0.55); display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
     }
-    .login-title {
-      text-align: center;
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: #f0f9ff;
-      letter-spacing: 0.6px;
-      margin-bottom: 4px;
-    }
-    .login-sub {
-      text-align: center;
-      font-size: 0.8rem;
-      color: #7dd3fc;
-      margin-bottom: 24px;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
+    .login-title { text-align: center; font-size: 1.45rem; font-weight: 700; color: #f0f9ff; letter-spacing: 0.6px; margin-bottom: 4px; }
+    .login-sub { text-align: center; font-size: 0.8rem; color: #7dd3fc; margin-bottom: 24px; letter-spacing: 1.2px; text-transform: uppercase; }
     .field-group { margin-bottom: 14px; }
     .cyber-input {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 11px;
-      border: 1px solid rgba(0, 240, 255, 0.28);
-      background: rgba(2, 10, 24, 0.85);
-      color: #f8fafc;
-      font-size: 0.95rem;
-      outline: none;
-      user-select: text;
-      -webkit-user-select: text;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%; padding: 13px 15px; border-radius: 11px; border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(2, 10, 24, 0.85); color: #f8fafc; font-size: 0.95rem; outline: none;
+      user-select: text; -webkit-user-select: text; transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .cyber-input:focus {
-      border-color: #00f0ff;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
-    }
+    .cyber-input:focus { border-color: #00f0ff; box-shadow: 0 0 12px rgba(0, 240, 255, 0.25); }
     .cyber-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #0284c7, #00f0ff);
-      color: #020813;
-      font-weight: 700;
-      font-size: 0.98rem;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.3);
-      transition: transform 0.15s, opacity 0.2s;
+      width: 100%; padding: 11px 14px; border: none; border-radius: 11px;
+      background: linear-gradient(135deg, #d4af37, #f5d77f); color: #090d16;
+      font-weight: 700; font-size: 0.92rem; letter-spacing: 0.5px; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28); transition: transform 0.15s, opacity 0.2s;
     }
     .cyber-btn:active { transform: scale(0.98); }
-    .status-msg {
-      text-align: center;
-      font-size: 0.84rem;
-      margin-top: 12px;
-      min-height: 18px;
-      color: #7dd3fc;
-    }
+    .status-msg { text-align: center; font-size: 0.82rem; margin-top: 8px; min-height: 18px; color: #e6c76b; }
 
-    /* ================= PAGE 3: NOTES VAULT ================= */
+    /* ================= PAGE 3: PREMIUM LUXURY PRIVATE VAULT ================= */
     #notesScreen {
       position: fixed; inset: 0;
-      background: #060d1f;
-      display: none;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 20px;
-      overflow-y: auto;
-      z-index: 60;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.08), transparent 45%),
+        #050811;
+      display: none; justify-content: center; align-items: flex-start;
+      padding: 16px; overflow-y: auto; z-index: 60;
       font-family: 'Segoe UI', system-ui, sans-serif;
     }
-    .vault-card {
-      width: 100%;
-      max-width: 650px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      border-radius: 18px;
-      padding: 26px;
-      margin-top: 16px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+
+    .lux-shell {
+      width: 100%; max-width: 720px;
+      background: linear-gradient(165deg, rgba(16, 22, 38, 0.96), rgba(7, 11, 22, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 22px; padding: 20px; margin-top: 8px; margin-bottom: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), inset 0 0 28px rgba(212, 175, 55, 0.06);
+      position: relative;
     }
-    .vault-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
+
+    .lux-topbar {
+      display: grid; grid-template-columns: 44px 1fr auto;
+      align-items: center; gap: 10px; margin-bottom: 16px;
     }
-    .vault-header h2 { color: #f8fafc; font-size: 1.35rem; }
+
+    .dots-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.09); color: #f5d77f;
+      font-size: 1.25rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .dots-btn:hover { background: rgba(212, 175, 55, 0.18); }
+
+    .lux-title {
+      text-align: center; font-size: 1.28rem; font-weight: 700;
+      letter-spacing: 1px; color: #f8fafc;
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+    }
+
     .lock-btn {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 9px;
-      background: #ef4444;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
+      padding: 8px 14px; border: 1px solid rgba(248, 113, 113, 0.45); border-radius: 10px;
+      background: rgba(239, 68, 68, 0.18); color: #fca5a5; font-weight: 600; font-size: 0.84rem; cursor: pointer;
     }
-    textarea {
-      width: 100%;
-      padding: 13px;
-      border-radius: 11px;
-      border: 1px solid rgba(0, 240, 255, 0.25);
-      background: rgba(2, 8, 23, 0.85);
-      color: #f8fafc;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      outline: none;
-      user-select: text;
-      -webkit-user-select: text;
+
+    .lux-section {
+      background: rgba(11, 16, 30, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
     }
-    .note-item {
-      background: rgba(2, 12, 30, 0.75);
-      border: 1px solid rgba(0, 240, 255, 0.15);
-      padding: 13px 15px;
-      border-radius: 11px;
-      margin-top: 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      color: #e2e8f0;
-      white-space: pre-wrap;
-      word-break: break-word;
-      user-select: text;
-      -webkit-user-select: text;
+
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 10px; font-size: 0.84rem; color: #e6c76b; font-weight: 600; letter-spacing: 0.5px;
     }
+
+    textarea, .lux-input {
+      width: 100%; padding: 11px 13px; border-radius: 11px;
+      border: 1px solid rgba(212, 175, 55, 0.28); background: rgba(3, 6, 14, 0.9);
+      color: #f8fafc; font-size: 0.9rem; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    textarea:focus, .lux-input:focus { border-color: #f5d77f; }
+    textarea { margin-bottom: 10px; resize: vertical; }
+
+    /* 3-Box Swipe Deck */
+    .swipe-deck-wrap {
+      touch-action: pan-x;
+      cursor: grab;
+    }
+    .swipe-deck-wrap:active { cursor: grabbing; }
+
+    .three-slots {
+      display: flex; flex-direction: column; gap: 8px;
+      min-height: 186px;
+    }
+
+    .note-slot {
+      min-height: 56px;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.08), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 12px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      color: #f1f5f9; font-size: 0.88rem; line-height: 1.38;
+      white-space: pre-wrap; word-break: break-word;
+      user-select: text; -webkit-user-select: text;
+    }
+    .note-idx {
+      color: #f5d77f; font-weight: 700; font-size: 0.78rem; margin-right: 6px;
+    }
+    .slot-empty {
+      justify-content: center; align-items: center; color: #64748b; font-size: 0.82rem; border-style: dashed;
+    }
+
+    .deck-controls {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px;
+    }
+    .ghost-btn {
+      padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.08); color: #f5d77f; font-size: 0.8rem; cursor: pointer;
+    }
+    .ghost-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
     .del-btn {
-      padding: 5px 10px;
-      border: none;
-      border-radius: 7px;
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-      font-size: 0.78rem;
-      cursor: pointer;
-      flex-shrink: 0;
+      padding: 4px 9px; border: none; border-radius: 7px;
+      background: rgba(239, 68, 68, 0.22); color: #fca5a5; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Quick Apps Strip */
+    .apps-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .app-tile {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 8px; border-radius: 12px; text-decoration: none;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.12), rgba(15, 23, 42, 0.9));
+      color: #f8fafc; font-size: 0.86rem; font-weight: 600;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .app-tile:hover { border-color: #f5d77f; transform: translateY(-1px); }
+
+    /* Files Vault (Up to 300) */
+    .file-row-form {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 10px;
+    }
+    .files-list {
+      max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px;
+    }
+    .file-card {
+      background: rgba(5, 9, 20, 0.9); border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.84rem; color: #e2e8f0;
+    }
+    .file-meta { font-size: 0.74rem; color: #94a3b8; word-break: break-all; }
+
+    /* Contacts Modal (Top-Left 3 Dots -> Up to 500 Numbers) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 5, 13, 0.82); backdrop-filter: blur(8px);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 80;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
+      background: linear-gradient(165deg, #121829, #070b14);
+      border: 1px solid rgba(212, 175, 55, 0.5); border-radius: 18px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { color: #f5d77f; font-size: 1.08rem; }
+    .contact-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 10px; }
+    .contacts-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+    .contact-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(212, 175, 55, 0.2); font-size: 0.85rem; color: #f8fafc;
+    }
+
+    @media (max-width: 780px) {
+      #hackerScreen { grid-template-columns: 1fr; grid-template-rows: auto; overflow-y: auto; }
+      .left-col, .center-stage, .right-col, .bottom-strip { grid-column: 1; grid-row: auto; }
+      .center-stage { min-height: 240px; }
+      .file-row-form, .contact-form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -591,7 +370,6 @@
 
   <!-- ================= PAGE 1: BRIGHT FULL-COVERAGE HACKER TOY HUD ================= -->
   <div id="hackerScreen">
-    <!-- Left Column: Telemetry + Working Sliders + Working Switches -->
     <div class="left-col">
       <div class="hud-box sys-stats">
         <div class="box-tag"><span>SYS.NET // NODE_09</span><span>LIVE</span></div>
@@ -609,22 +387,10 @@
       <div class="hud-box">
         <div class="box-tag"><span>GAIN_FADERS</span><span>DRAG</span></div>
         <div class="faders-wrap" id="fadersBox">
-          <div class="fader-col">
-            <div class="fader-track" data-fader="0"><div class="fader-fill"></div><div class="fader-thumb"></div></div>
-            <div class="fader-val">50%</div>
-          </div>
-          <div class="fader-col">
-            <div class="fader-track" data-fader="1"><div class="fader-fill"></div><div class="fader-thumb"></div></div>
-            <div class="fader-val">75%</div>
-          </div>
-          <div class="fader-col">
-            <div class="fader-track" data-fader="2"><div class="fader-fill"></div><div class="fader-thumb"></div></div>
-            <div class="fader-val">40%</div>
-          </div>
-          <div class="fader-col">
-            <div class="fader-track" data-fader="3"><div class="fader-fill"></div><div class="fader-thumb"></div></div>
-            <div class="fader-val">85%</div>
-          </div>
+          <div class="fader-col"><div class="fader-track" data-fader="0"><div class="fader-fill"></div><div class="fader-thumb"></div></div><div class="fader-val">50%</div></div>
+          <div class="fader-col"><div class="fader-track" data-fader="1"><div class="fader-fill"></div><div class="fader-thumb"></div></div><div class="fader-val">75%</div></div>
+          <div class="fader-col"><div class="fader-track" data-fader="2"><div class="fader-fill"></div><div class="fader-thumb"></div></div><div class="fader-val">40%</div></div>
+          <div class="fader-col"><div class="fader-track" data-fader="3"><div class="fader-fill"></div><div class="fader-thumb"></div></div><div class="fader-val">85%</div></div>
         </div>
       </div>
 
@@ -639,7 +405,6 @@
       </div>
     </div>
 
-    <!-- Center Column: Bright Radar Rings + Movable Toy Orbs -->
     <div class="center-stage">
       <svg id="bgHudSvg" viewBox="0 0 700 600" preserveAspectRatio="xMidYMid meet">
         <defs>
@@ -658,7 +423,6 @@
         <line x1="350" y1="50" x2="350" y2="550" stroke="rgba(56,248,255,0.25)" stroke-dasharray="5 6" />
       </svg>
 
-      <!-- Drag/Move Toy Orbs Anywhere in Center Stage -->
       <div class="toy-node-cluster" id="toyCluster">
         <div class="toy-orb" style="left: 14%; top: 18%;">N-01</div>
         <div class="toy-orb" style="left: 76%; top: 20%;">N-02</div>
@@ -669,31 +433,18 @@
       </div>
     </div>
 
-    <!-- Right Column: 4-Node Graph + Rotary Knobs + Live Bars -->
     <div class="right-col">
       <div class="graph-panel">
-        <div class="graph-header">
-          <span>SIGNAL_MATRIX [4-NODE]</span>
-          <span>CH-01</span>
-        </div>
+        <div class="graph-header"><span>SIGNAL_MATRIX [4-NODE]</span><span>CH-01</span></div>
         <canvas id="telemetryGraph" width="320" height="175"></canvas>
       </div>
 
       <div class="hud-box">
-        <div class="box-tag"><span>TUNING_DIALS</span><span>TAP/DRAG</span></div>
+        <div class="box-tag"><span>TUNING_DIALS</span><span>TAP</span></div>
         <div class="knobs-row">
-          <div class="knob-item">
-            <div class="knob-dial" data-deg="0"><div class="knob-pointer"></div></div>
-            <div class="knob-label">FREQ <span class="k-val">0°</span></div>
-          </div>
-          <div class="knob-item">
-            <div class="knob-dial" data-deg="60"><div class="knob-pointer"></div></div>
-            <div class="knob-label">PHASE <span class="k-val">60°</span></div>
-          </div>
-          <div class="knob-item">
-            <div class="knob-dial" data-deg="120"><div class="knob-pointer"></div></div>
-            <div class="knob-label">GAIN <span class="k-val">120°</span></div>
-          </div>
+          <div class="knob-item"><div class="knob-dial" data-deg="0"><div class="knob-pointer"></div></div><div class="knob-label">FREQ <span class="k-val">0°</span></div></div>
+          <div class="knob-item"><div class="knob-dial" data-deg="60"><div class="knob-pointer"></div></div><div class="knob-label">PHASE <span class="k-val">60°</span></div></div>
+          <div class="knob-item"><div class="knob-dial" data-deg="120"><div class="knob-pointer"></div></div><div class="knob-label">GAIN <span class="k-val">120°</span></div></div>
         </div>
       </div>
 
@@ -703,13 +454,11 @@
       </div>
     </div>
 
-    <!-- Bottom Strip -->
     <div class="hud-box bottom-strip">
       <div class="hex-stream" id="hexStream">0x7F4A 0x99C1 0x10B4 0xE82D 0x44F0 0x3A9E 0xC012 0x88B7 0x5D19 0xA4E2</div>
       <div>NET.STATUS // ONLINE</div>
     </div>
 
-    <!-- 4th-Photo Style Full-Screen Spreading Circuit Lines -->
     <svg id="circuitSpreadSvg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
       <g id="circuitLinesGroup" stroke="#00f0ff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
         <path class="spread-path" d="M535,345 L455,265 L270,265 L210,205 L40,205" />
@@ -717,31 +466,24 @@
         <path class="spread-path" d="M525,385 L430,385 L370,445 L160,445 L100,505 L0,505" />
         <path class="spread-path" d="M538,408 L465,480 L250,480 L190,540 L55,540" />
         <path class="spread-path" d="M555,425 L495,555 L280,555 L220,615 L45,615" />
-
         <path class="spread-path" d="M665,345 L745,265 L930,265 L990,205 L1160,205" />
         <path class="spread-path" d="M675,365 L790,365 L850,305 L1080,305 L1130,255 L1200,255" />
         <path class="spread-path" d="M675,385 L770,385 L830,445 L1040,445 L1100,505 L1200,505" />
         <path class="spread-path" d="M662,408 L735,480 L950,480 L1010,540 L1145,540" />
         <path class="spread-path" d="M645,425 L705,555 L920,555 L980,615 L1155,615" />
-
         <path class="spread-path" d="M575,305 L535,215 L535,95 L485,45 L485,0" />
         <path class="spread-path" d="M625,305 L665,215 L665,95 L715,45 L715,0" />
         <path class="spread-path" d="M575,435 L535,545 L535,645 L485,700" />
         <path class="spread-path" d="M625,435 L665,545 L665,645 L715,700" />
       </g>
       <g id="circuitNodesGroup" fill="#ffffff">
-        <circle cx="270" cy="265" r="4.5" /><circle cx="40" cy="205" r="5" />
-        <circle cx="120" cy="305" r="4.5" /><circle cx="160" cy="445" r="4.5" />
-        <circle cx="250" cy="480" r="4.5" /><circle cx="55" cy="540" r="5" />
-        <circle cx="930" cy="265" r="4.5" /><circle cx="1160" cy="205" r="5" />
-        <circle cx="1080" cy="305" r="4.5" /><circle cx="1040" cy="445" r="4.5" />
-        <circle cx="950" cy="480" r="4.5" /><circle cx="1145" cy="540" r="5" />
-        <circle cx="535" cy="95" r="4.5" /><circle cx="665" cy="95" r="4.5" />
-        <circle cx="535" cy="645" r="4.5" /><circle cx="665" cy="645" r="4.5" />
+        <circle cx="270" cy="265" r="4.5" /><circle cx="40" cy="205" r="5" /><circle cx="120" cy="305" r="4.5" /><circle cx="160" cy="445" r="4.5" />
+        <circle cx="250" cy="480" r="4.5" /><circle cx="55" cy="540" r="5" /><circle cx="930" cy="265" r="4.5" /><circle cx="1160" cy="205" r="5" />
+        <circle cx="1080" cy="305" r="4.5" /><circle cx="1040" cy="445" r="4.5" /><circle cx="950" cy="480" r="4.5" /><circle cx="1145" cy="540" r="5" />
+        <circle cx="535" cy="95" r="4.5" /><circle cx="665" cy="95" r="4.5" /><circle cx="535" cy="645" r="4.5" /><circle cx="665" cy="645" r="4.5" />
       </g>
     </svg>
 
-    <!-- Center Fingerprint Overlay (Same Screen) -->
     <div id="fingerprintOverlay">
       <div class="fp-sensor-wrap" id="fpSensor">
         <svg class="fp-svg" viewBox="0 0 160 160">
@@ -752,25 +494,17 @@
           <circle cx="10" cy="110" r="2.5" fill="#00f0ff"/><circle cx="154" cy="68" r="2.5" fill="#00f0ff"/>
           <circle cx="150" cy="50" r="2.5" fill="#00f0ff"/><circle cx="150" cy="110" r="2.5" fill="#00f0ff"/>
           <circle cx="68" cy="6" r="2.5" fill="#00f0ff"/><circle cx="92" cy="154" r="2.5" fill="#00f0ff"/>
-
           <circle cx="80" cy="80" r="42" fill="rgba(0, 240, 255, 0.14)" stroke="#00f0ff" stroke-width="1.6" stroke-dasharray="10 5" />
-
           <g fill="none" stroke="#00f0ff" stroke-width="2.1" stroke-linecap="round">
-            <path d="M62,64 C66,52 94,52 98,64" />
-            <path d="M57,74 C60,46 100,46 103,74" />
-            <path d="M54,84 C55,40 105,40 106,84" />
-            <path d="M64,86 C64,62 96,62 96,86 C96,98 90,106 82,110" />
-            <path d="M70,86 C70,70 90,70 90,86 C90,95 85,101 78,104" />
-            <path d="M76,85 C76,77 84,77 84,85 C84,91 80,95 75,98" />
-            <path d="M58,94 C62,104 70,111 76,113" />
-            <path d="M102,92 C99,102 93,109 87,113" />
+            <path d="M62,64 C66,52 94,52 98,64" /><path d="M57,74 C60,46 100,46 103,74" /><path d="M54,84 C55,40 105,40 106,84" />
+            <path d="M64,86 C64,62 96,62 96,86 C96,98 90,106 82,110" /><path d="M70,86 C70,70 90,70 90,86 C90,95 85,101 78,104" />
+            <path d="M76,85 C76,77 84,77 84,85 C84,91 80,95 75,98" /><path d="M58,94 C62,104 70,111 76,113" /><path d="M102,92 C99,102 93,109 87,113" />
           </g>
         </svg>
       </div>
       <div class="fp-label" id="fpText">VERIFY BIOMETRIC</div>
     </div>
 
-    <!-- Rapid Brightness Spread Wave -->
     <div id="brightnessWave"></div>
   </div>
 
@@ -779,48 +513,106 @@
     <div class="cyber-login-card">
       <div class="shield-badge">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          <circle cx="12" cy="11" r="2"/>
-          <path d="M12 13v3"/>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3"/>
         </svg>
       </div>
       <div class="login-title">ACCESS GATEWAY</div>
       <div class="login-sub">Identity Confirmed // Enter Credentials</div>
-      <div class="field-group">
-        <input type="email" id="email" class="cyber-input" placeholder="Username / Email" autocomplete="email" />
-      </div>
-      <div class="field-group">
-        <input type="password" id="password" class="cyber-input" placeholder="Security Key / Password" autocomplete="current-password" />
-      </div>
+      <div class="field-group"><input type="email" id="email" class="cyber-input" placeholder="Username / Email" autocomplete="email" /></div>
+      <div class="field-group"><input type="password" id="password" class="cyber-input" placeholder="Security Key / Password" autocomplete="current-password" /></div>
       <button class="cyber-btn" onclick="login()">AUTHENTICATE</button>
       <div id="loginStatus" class="status-msg"></div>
     </div>
   </div>
 
-  <!-- ================= PAGE 3: NOTES VAULT ================= -->
+  <!-- ================= PAGE 3: LUXURY PRIVATE VAULT ================= -->
   <div id="notesScreen">
-    <div class="vault-card">
-      <div class="vault-header">
-        <h2>My Private Notes</h2>
+    <div class="lux-shell">
+      <!-- Top Bar: Left 3 Dots, Center Private Notes, Right Lock -->
+      <div class="lux-topbar">
+        <button class="dots-btn" id="openContactsBtn" title="Phone Numbers (Up to 500)">⋮</button>
+        <div class="lux-title">Private Notes</div>
         <button class="lock-btn" onclick="logout()">Lock</button>
       </div>
-      <textarea id="noteInput" rows="4" placeholder="Write your private note here..."></textarea>
-      <button class="cyber-btn" onclick="saveNote()">Save Note</button>
-      <div id="saveStatus" class="status-msg"></div>
-      <h3 style="margin-top: 22px; font-size: 1.05rem; color: #cbd5e1;">Saved Notes</h3>
-      <div id="notesList"></div>
+
+      <!-- Add Note + 3-Slot Swipeable Notes Deck -->
+      <div class="lux-section">
+        <div class="sec-head">
+          <span>NEW ENTRY</span>
+          <span id="totalNotesBadge">0 Notes</span>
+        </div>
+        <textarea id="noteInput" rows="2" placeholder="Write a note..."></textarea>
+        <button class="cyber-btn" onclick="saveNote()">Save Note</button>
+        <div id="saveStatus" class="status-msg"></div>
+
+        <div class="sec-head" style="margin-top: 12px;">
+          <span>3-SLOT VIEW (SWIPE LEFT/RIGHT)</span>
+          <span id="slotRangeText">1–3</span>
+        </div>
+
+        <div class="swipe-deck-wrap" id="swipeDeck">
+          <div class="three-slots" id="threeSlots"></div>
+        </div>
+
+        <div class="deck-controls">
+          <button class="ghost-btn" id="prevSlotBtn" onclick="shiftSlot(-1)">← Prev</button>
+          <span id="deckPageInfo" style="font-size:0.78rem; color:#94a3b8;">Slots 1–3</span>
+          <button class="ghost-btn" id="nextSlotBtn" onclick="shiftSlot(1)">Next →</button>
+        </div>
+      </div>
+
+      <!-- Quick Apps: Instagram, WhatsApp, Telegram -->
+      <div class="lux-section">
+        <div class="sec-head"><span>QUICK LAUNCH</span><span>DIRECT</span></div>
+        <div class="apps-grid">
+          <a class="app-tile" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="app-tile" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="app-tile" href="https://web.telegram.org/k/" target="_blank" rel="noopener noreferrer">Telegram</a>
+        </div>
+      </div>
+
+      <!-- Files Vault (Up to 300 Items) -->
+      <div class="lux-section">
+        <div class="sec-head">
+          <span>FILES VAULT</span>
+          <span id="filesCountBadge">0 / 300 Files</span>
+        </div>
+        <div class="file-row-form">
+          <input type="text" id="fileNameInput" class="lux-input" placeholder="File name (e.g. notes.pdf)" />
+          <input type="text" id="fileRefInput" class="lux-input" placeholder="Link / tag / short note" />
+          <button class="cyber-btn" style="width:auto;" onclick="saveFileEntry()">Add</button>
+        </div>
+        <div id="fileStatus" class="status-msg"></div>
+        <div class="files-list" id="filesList"></div>
+      </div>
     </div>
   </div>
 
-  <!-- ================= INTERACTIVE TOY WIDGETS + GRAPH + SPREAD LOGIC ================= -->
+  <!-- ================= PHONE NUMBERS MODAL (UP TO 500) ================= -->
+  <div class="modal-backdrop" id="contactsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Phone Directory (<span id="contactsCountBadge">0</span>/500)</h3>
+        <button class="ghost-btn" onclick="closeContactsModal()">Close ✕</button>
+      </div>
+      <div class="contact-form">
+        <input type="text" id="contactName" class="lux-input" placeholder="Name" />
+        <input type="tel" id="contactPhone" class="lux-input" placeholder="Phone number" />
+        <button class="cyber-btn" style="width:auto;" onclick="saveContact()">Save</button>
+      </div>
+      <input type="text" id="contactSearch" class="lux-input" placeholder="Search name or number..." oninput="renderContacts()" />
+      <div id="contactStatus" class="status-msg"></div>
+      <div class="contacts-list" id="contactsList"></div>
+    </div>
+  </div>
+
+  <!-- ================= TOY WIDGETS + GRAPH + SPREAD LOGIC ================= -->
   <script>
     const toyLog = document.getElementById("toyLog");
     const setLog = (msg) => { toyLog.textContent = msg; };
 
-    // 1. Working Vertical Faders
     const faderVals = [50, 75, 40, 85];
     let activeFader = null;
-
     function renderFaders() {
       document.querySelectorAll(".fader-track").forEach((track, i) => {
         const pct = faderVals[i];
@@ -829,7 +621,6 @@
         track.parentElement.querySelector(".fader-val").textContent = pct + "%";
       });
     }
-
     function updateFaderAt(track, clientY) {
       const idx = Number(track.dataset.fader);
       const rect = track.getBoundingClientRect();
@@ -838,7 +629,6 @@
       renderFaders();
       setLog(`F${idx + 1}:${pct}%`);
     }
-
     document.querySelectorAll(".fader-track").forEach((track) => {
       track.addEventListener("mousedown", (e) => { activeFader = track; updateFaderAt(track, e.clientY); });
       track.addEventListener("touchstart", (e) => { e.preventDefault(); activeFader = track; updateFaderAt(track, e.touches[0].clientY); }, { passive: false });
@@ -849,16 +639,13 @@
     window.addEventListener("touchend", () => { activeFader = null; });
     renderFaders();
 
-    // 2. Working Toggle Switches
     document.querySelectorAll(".toy-switch").forEach((btn) => {
       btn.addEventListener("click", () => {
         btn.classList.toggle("on");
-        const label = btn.querySelector("span").textContent;
-        setLog(`${label}:${btn.classList.contains("on") ? "ON" : "OFF"}`);
+        setLog(`${btn.querySelector("span").textContent}:${btn.classList.contains("on") ? "ON" : "OFF"}`);
       });
     });
 
-    // 3. Working Rotary Knobs
     document.querySelectorAll(".knob-dial").forEach((knob) => {
       const applyDeg = (deg) => {
         const norm = ((deg % 360) + 360) % 360;
@@ -874,20 +661,13 @@
       });
     });
 
-    // 4. Movable Toy Orbs in Center Stage
     const toyCluster = document.getElementById("toyCluster");
     let draggedOrb = null;
-
     toyCluster.querySelectorAll(".toy-orb").forEach((orb) => {
-      const startDrag = (e) => {
-        e.preventDefault();
-        draggedOrb = orb;
-        setLog(`MOVE:${orb.textContent}`);
-      };
+      const startDrag = (e) => { e.preventDefault(); draggedOrb = orb; setLog(`MOVE:${orb.textContent}`); };
       orb.addEventListener("mousedown", startDrag);
       orb.addEventListener("touchstart", startDrag, { passive: false });
     });
-
     function moveOrb(clientX, clientY) {
       if (!draggedOrb) return;
       const rect = toyCluster.getBoundingClientRect();
@@ -901,18 +681,14 @@
     window.addEventListener("mouseup", () => { draggedOrb = null; });
     window.addEventListener("touchend", () => { draggedOrb = null; });
 
-    // 5. Live Spectrum Bars + Meters + Hex
     const barsGrid = document.getElementById("barsGrid");
     for (let i = 0; i < 14; i++) {
       const b = document.createElement("div");
       b.className = "sig-bar";
       barsGrid.appendChild(b);
     }
-
     setInterval(() => {
-      barsGrid.querySelectorAll(".sig-bar").forEach((b) => {
-        b.style.height = (20 + Math.floor(Math.random() * 80)) + "%";
-      });
+      barsGrid.querySelectorAll(".sig-bar").forEach((b) => { b.style.height = (20 + Math.floor(Math.random() * 80)) + "%"; });
       document.getElementById("mCpu").textContent = "CPU " + (76 + Math.floor(Math.random() * 19)) + "%";
       document.getElementById("mNet").textContent = "NET " + (85 + Math.floor(Math.random() * 14)) + "%";
       document.getElementById("hexStream").textContent = Array.from({ length: 10 }, () =>
@@ -920,73 +696,48 @@
       ).join(" ");
     }, 850);
 
-    // ================= REAL SECRET 4-DOT GRAPH (TARGET: 75, 50, 100, 0) =================
     const canvas = document.getElementById("telemetryGraph");
     const ctx = canvas.getContext("2d");
-
     let points = [50, 75, 50, 100];
     const targetPoints = [75, 50, 100, 0];
     const steps = [0, 25, 50, 75, 100];
-
-    const padLeft = 34;
-    const padRight = 34;
-    const padTop = 16;
-    const padBottom = 16;
+    const padLeft = 34, padRight = 34, padTop = 16, padBottom = 16;
     const plotW = canvas.width - padLeft - padRight;
     const plotH = canvas.height - padTop - padBottom;
 
-    let activePointIdx = -1;
-    let isDraggingUnlocked = false;
-    let lastTapTime = 0;
-    let lastTapIdx = -1;
-    let holdTimer = null;
-    let puzzleSolved = false;
+    let activePointIdx = -1, isDraggingUnlocked = false, lastTapTime = 0, lastTapIdx = -1, holdTimer = null, puzzleSolved = false;
 
     function getPointCoords(idx) {
-      const x = padLeft + (plotW / (points.length - 1)) * idx;
-      const y = padTop + plotH * (1 - points[idx] / 100);
-      return { x, y };
+      return {
+        x: padLeft + (plotW / (points.length - 1)) * idx,
+        y: padTop + plotH * (1 - points[idx] / 100)
+      };
     }
 
     function drawGraph() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.font = "10px Courier New";
       ctx.textBaseline = "middle";
-
       steps.forEach((val) => {
         const y = padTop + plotH * (1 - val / 100);
         ctx.strokeStyle = "rgba(56, 248, 255, 0.25)";
         ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(padLeft, y);
-        ctx.lineTo(canvas.width - padRight, y);
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.moveTo(padLeft, y); ctx.lineTo(canvas.width - padRight, y); ctx.stroke();
         ctx.fillStyle = "#bae6fd";
-        ctx.textAlign = "right";
-        ctx.fillText(val.toString(), padLeft - 6, y);
-
-        ctx.textAlign = "left";
-        ctx.fillText(val.toString(), canvas.width - padRight + 6, y);
+        ctx.textAlign = "right"; ctx.fillText(val.toString(), padLeft - 6, y);
+        ctx.textAlign = "left"; ctx.fillText(val.toString(), canvas.width - padRight + 6, y);
       });
-
       ctx.strokeStyle = "rgba(56, 248, 255, 0.55)";
       ctx.beginPath();
-      ctx.moveTo(padLeft, padTop);
-      ctx.lineTo(padLeft, canvas.height - padBottom);
-      ctx.moveTo(canvas.width - padRight, padTop);
-      ctx.lineTo(canvas.width - padRight, canvas.height - padBottom);
+      ctx.moveTo(padLeft, padTop); ctx.lineTo(padLeft, canvas.height - padBottom);
+      ctx.moveTo(canvas.width - padRight, padTop); ctx.lineTo(canvas.width - padRight, canvas.height - padBottom);
       ctx.stroke();
 
-      ctx.strokeStyle = "#38f8ff";
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = "#00f0ff";
-      ctx.shadowBlur = 10;
+      ctx.strokeStyle = "#38f8ff"; ctx.lineWidth = 2.4; ctx.shadowColor = "#00f0ff"; ctx.shadowBlur = 10;
       ctx.beginPath();
       points.forEach((_, i) => {
         const { x, y } = getPointCoords(i);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
       ctx.shadowBlur = 0;
@@ -994,23 +745,9 @@
       points.forEach((val, i) => {
         const { x, y } = getPointCoords(i);
         const isUnlocked = (i === activePointIdx && isDraggingUnlocked);
-
-        ctx.beginPath();
-        ctx.arc(x, y, isUnlocked ? 7.5 : 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = isUnlocked ? "#ffffff" : "#38f8ff";
-        ctx.fill();
-
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = isUnlocked ? "#00f0ff" : "#021024";
-        ctx.stroke();
-
-        if (isUnlocked) {
-          ctx.beginPath();
-          ctx.arc(x, y, 12, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
+        ctx.beginPath(); ctx.arc(x, y, isUnlocked ? 7.5 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = isUnlocked ? "#ffffff" : "#38f8ff"; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = isUnlocked ? "#00f0ff" : "#021024"; ctx.stroke();
       });
     }
 
@@ -1018,22 +755,15 @@
       const rect = canvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: (clientX - rect.left) * (canvas.width / rect.width),
-        y: (clientY - rect.top) * (canvas.height / rect.height)
-      };
+      return { x: (clientX - rect.left) * (canvas.width / rect.width), y: (clientY - rect.top) * (canvas.height / rect.height) };
     }
 
     function findNearestPoint(pos) {
-      let minDist = 26;
-      let found = -1;
+      let minDist = 26, found = -1;
       points.forEach((_, i) => {
         const { x, y } = getPointCoords(i);
         const d = Math.hypot(pos.x - x, pos.y - y);
-        if (d < minDist) {
-          minDist = d;
-          found = i;
-        }
+        if (d < minDist) { minDist = d; found = i; }
       });
       return found;
     }
@@ -1043,20 +773,13 @@
       const pos = getCanvasPos(e);
       const idx = findNearestPoint(pos);
       if (idx === -1) return;
-
       const now = Date.now();
       if (idx === lastTapIdx && (now - lastTapTime) < 550) {
         activePointIdx = idx;
         clearTimeout(holdTimer);
-        holdTimer = setTimeout(() => {
-          isDraggingUnlocked = true;
-          drawGraph();
-        }, 280);
+        holdTimer = setTimeout(() => { isDraggingUnlocked = true; drawGraph(); }, 280);
       } else {
-        lastTapIdx = idx;
-        lastTapTime = now;
-        isDraggingUnlocked = false;
-        activePointIdx = -1;
+        lastTapIdx = idx; lastTapTime = now; isDraggingUnlocked = false; activePointIdx = -1;
       }
       drawGraph();
     }
@@ -1067,44 +790,29 @@
       const pos = getCanvasPos(e);
       const ratio = 1 - (pos.y - padTop) / plotH;
       const rawVal = Math.max(0, Math.min(100, ratio * 100));
-      const snapped = steps.reduce((prev, curr) =>
-        Math.abs(curr - rawVal) < Math.abs(prev - rawVal) ? curr : prev
-      );
-      points[activePointIdx] = snapped;
+      points[activePointIdx] = steps.reduce((prev, curr) => Math.abs(curr - rawVal) < Math.abs(prev - rawVal) ? curr : prev);
       drawGraph();
     }
 
     function handleUp() {
       clearTimeout(holdTimer);
       if (isDraggingUnlocked) {
-        isDraggingUnlocked = false;
-        activePointIdx = -1;
-        drawGraph();
-        checkSolution();
+        isDraggingUnlocked = false; activePointIdx = -1; drawGraph();
+        if (points.every((v, i) => v === targetPoints[i]) && !puzzleSolved) {
+          puzzleSolved = true;
+          setTimeout(() => document.getElementById("fingerprintOverlay").classList.add("visible"), 2000);
+        }
       }
     }
 
     canvas.addEventListener("mousedown", handleDown);
     window.addEventListener("mousemove", handleMove);
     window.addEventListener("mouseup", handleUp);
-
     canvas.addEventListener("touchstart", handleDown, { passive: false });
     window.addEventListener("touchmove", handleMove, { passive: false });
     window.addEventListener("touchend", handleUp);
-
-    function checkSolution() {
-      const matched = points.every((v, i) => v === targetPoints[i]);
-      if (matched && !puzzleSolved) {
-        puzzleSolved = true;
-        setTimeout(() => {
-          document.getElementById("fingerprintOverlay").classList.add("visible");
-        }, 2000);
-      }
-    }
-
     drawGraph();
 
-    // ================= FINGERPRINT + 4TH-PHOTO CIRCUIT SPREAD + BRIGHTNESS WAVE =================
     const fpSensor = document.getElementById("fpSensor");
     const fpText = document.getElementById("fpText");
     const wave = document.getElementById("brightnessWave");
@@ -1112,42 +820,27 @@
     const spreadPaths = document.querySelectorAll(".spread-path");
     const circuitNodes = document.querySelectorAll("#circuitNodesGroup circle");
 
-    spreadPaths.forEach((path) => {
-      const len = path.getTotalLength();
-      path.style.strokeDasharray = len;
-      path.style.strokeDashoffset = len;
-    });
-    circuitNodes.forEach((node) => { node.style.opacity = "0"; });
+    spreadPaths.forEach((p) => { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len; });
+    circuitNodes.forEach((n) => { n.style.opacity = "0"; });
 
     function setCircuitProgress(progress) {
-      spreadPaths.forEach((path) => {
-        const len = path.getTotalLength();
-        path.style.strokeDashoffset = len * (1 - progress);
-        path.style.stroke = progress > 0.7 ? "#ffffff" : "#00f0ff";
+      spreadPaths.forEach((p) => {
+        const len = p.getTotalLength();
+        p.style.strokeDashoffset = len * (1 - progress);
+        p.style.stroke = progress > 0.7 ? "#ffffff" : "#00f0ff";
       });
-      circuitNodes.forEach((node, idx) => {
-        const threshold = 0.25 + (idx % 6) * 0.1;
-        node.style.opacity = progress >= threshold ? "1" : "0";
-      });
+      circuitNodes.forEach((n, idx) => { n.style.opacity = progress >= (0.25 + (idx % 6) * 0.1) ? "1" : "0"; });
     }
 
-    let fpHoldStart = null;
-    let fpAnimFrame = null;
-    let loginUnlocked = false;
-
+    let fpHoldStart = null, fpAnimFrame = null, loginUnlocked = false;
     function updateBrightnessSpread() {
       if (!fpHoldStart || loginUnlocked) return;
-      const elapsed = (Date.now() - fpHoldStart) / 1000;
-      const progress = Math.min(elapsed / 5, 1);
-
+      const progress = Math.min(((Date.now() - fpHoldStart) / 1000) / 5, 1);
       circuitSvg.classList.add("active");
       setCircuitProgress(progress);
-
       const maxScale = Math.max(window.innerWidth, window.innerHeight) / 16;
-      const currentScale = Math.pow(progress, 1.35) * maxScale;
       wave.style.opacity = Math.min(0.2 + progress * 0.95, 1);
-      wave.style.transform = `translate(-50%, -50%) scale(${currentScale})`;
-
+      wave.style.transform = `translate(-50%, -50%) scale(${Math.pow(progress, 1.35) * maxScale})`;
       if (progress >= 1) {
         loginUnlocked = true;
         fpText.textContent = "ACCESS GRANTED";
@@ -1159,35 +852,26 @@
       }
       fpAnimFrame = requestAnimationFrame(updateBrightnessSpread);
     }
-
     function startFpHold(e) {
       e.preventDefault();
       if (loginUnlocked) return;
-      fpHoldStart = Date.now();
-      fpSensor.classList.add("holding");
-      fpText.textContent = "SCANNING...";
+      fpHoldStart = Date.now(); fpSensor.classList.add("holding"); fpText.textContent = "SCANNING...";
       fpAnimFrame = requestAnimationFrame(updateBrightnessSpread);
     }
-
     function cancelFpHold() {
       if (loginUnlocked) return;
-      fpHoldStart = null;
-      cancelAnimationFrame(fpAnimFrame);
-      fpSensor.classList.remove("holding");
-      fpText.textContent = "VERIFY BIOMETRIC";
-      circuitSvg.classList.remove("active");
-      setCircuitProgress(0);
-      wave.style.opacity = 0;
-      wave.style.transform = "translate(-50%, -50%) scale(0)";
+      fpHoldStart = null; cancelAnimationFrame(fpAnimFrame);
+      fpSensor.classList.remove("holding"); fpText.textContent = "VERIFY BIOMETRIC";
+      circuitSvg.classList.remove("active"); setCircuitProgress(0);
+      wave.style.opacity = 0; wave.style.transform = "translate(-50%, -50%) scale(0)";
     }
-
     fpSensor.addEventListener("mousedown", startFpHold);
     window.addEventListener("mouseup", cancelFpHold);
     fpSensor.addEventListener("touchstart", startFpHold, { passive: false });
     window.addEventListener("touchend", cancelFpHold);
   </script>
 
-  <!-- ================= FIREBASE AUTH & NOTES ================= -->
+  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + 500 CONTACTS + 300 FILES ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1205,6 +889,11 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+
+    let allNotes = [];
+    let slotOffset = 0; // Shows 3 notes at a time: slotOffset .. slotOffset+2
+    let allContacts = [];
+    let allFiles = [];
 
     window.login = async () => {
       const email = document.getElementById("email").value.trim();
@@ -1224,20 +913,19 @@
       location.reload();
     };
 
+    /* ---- 3-SLOT SWIPEABLE NOTES ---- */
     window.saveNote = async () => {
       const text = document.getElementById("noteInput").value.trim();
       const status = document.getElementById("saveStatus");
       if (!text || !auth.currentUser) return;
       status.textContent = "Saving...";
       try {
-        await addDoc(collection(db, "users", auth.currentUser.uid, "notes"), {
-          text,
-          createdAt: serverTimestamp()
-        });
+        await addDoc(collection(db, "users", auth.currentUser.uid, "notes"), { text, createdAt: serverTimestamp() });
         document.getElementById("noteInput").value = "";
+        slotOffset = 0;
         status.textContent = "Saved!";
-        setTimeout(() => status.textContent = "", 2000);
-        loadNotes();
+        setTimeout(() => status.textContent = "", 1800);
+        await loadNotes();
       } catch (err) {
         status.textContent = "Save failed: " + err.message;
       }
@@ -1246,30 +934,187 @@
     window.deleteNote = async (id) => {
       if (!auth.currentUser) return;
       await deleteDoc(doc(db, "users", auth.currentUser.uid, "notes", id));
-      loadNotes();
+      await loadNotes();
     };
 
+    window.shiftSlot = (delta) => {
+      const maxStart = Math.max(0, allNotes.length - 3);
+      slotOffset = Math.max(0, Math.min(maxStart, slotOffset + delta * 3));
+      renderThreeSlots();
+    };
+
+    function renderThreeSlots() {
+      const container = document.getElementById("threeSlots");
+      document.getElementById("totalNotesBadge").textContent = `${allNotes.length} Notes`;
+      const maxStart = Math.max(0, allNotes.length - 3);
+      if (slotOffset > maxStart) slotOffset = maxStart;
+
+      const slice = allNotes.slice(slotOffset, slotOffset + 3);
+      container.innerHTML = "";
+
+      for (let i = 0; i < 3; i++) {
+        const item = slice[i];
+        const slotIndex = slotOffset + i + 1;
+        const div = document.createElement("div");
+        if (item) {
+          div.className = "note-slot";
+          div.innerHTML = `<div><span class="note-idx">#${slotIndex}</span><span>${item.text.replace(/</g, "&lt;")}</span></div>
+                           <button class="del-btn" onclick="deleteNote('${item.id}')">Del</button>`;
+        } else {
+          div.className = "note-slot slot-empty";
+          div.textContent = `Slot #${slotIndex} Empty`;
+        }
+        container.appendChild(div);
+      }
+
+      const endIdx = Math.min(allNotes.length, slotOffset + 3);
+      const label = allNotes.length === 0 ? "0" : `${slotOffset + 1}–${endIdx}`;
+      document.getElementById("slotRangeText").textContent = label;
+      document.getElementById("deckPageInfo").textContent = `Showing ${label} of ${allNotes.length}`;
+      document.getElementById("prevSlotBtn").disabled = slotOffset <= 0;
+      document.getElementById("nextSlotBtn").disabled = slotOffset + 3 >= allNotes.length;
+    }
+
+    // Horizontal swipe on the 3-slot deck without scrolling the page
+    const swipeDeck = document.getElementById("swipeDeck");
+    let swipeStartX = 0;
+    swipeDeck.addEventListener("touchstart", (e) => { swipeStartX = e.touches[0].clientX; }, { passive: true });
+    swipeDeck.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - swipeStartX;
+      if (dx < -45) shiftSlot(1);
+      else if (dx > 45) shiftSlot(-1);
+    });
+    swipeDeck.addEventListener("mousedown", (e) => { swipeStartX = e.clientX; });
+    swipeDeck.addEventListener("mouseup", (e) => {
+      const dx = e.clientX - swipeStartX;
+      if (dx < -55) shiftSlot(1);
+      else if (dx > 55) shiftSlot(-1);
+    });
+
     async function loadNotes() {
-      const list = document.getElementById("notesList");
-      list.innerHTML = "<p class='status-msg'>Loading...</p>";
       const q = query(collection(db, "users", auth.currentUser.uid, "notes"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
+      allNotes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderThreeSlots();
+    }
+
+    /* ---- PHONE NUMBERS (UP TO 500) VIA TOP-LEFT 3 DOTS ---- */
+    document.getElementById("openContactsBtn").addEventListener("click", () => {
+      document.getElementById("contactsModal").classList.add("open");
+      renderContacts();
+    });
+    window.closeContactsModal = () => {
+      document.getElementById("contactsModal").classList.remove("open");
+    };
+
+    window.saveContact = async () => {
+      const name = document.getElementById("contactName").value.trim();
+      const phone = document.getElementById("contactPhone").value.trim();
+      const status = document.getElementById("contactStatus");
+      if (!name || !phone || !auth.currentUser) return;
+      if (allContacts.length >= 500) {
+        status.textContent = "Limit reached: 500 numbers max.";
+        return;
+      }
+      status.textContent = "Saving...";
+      try {
+        await addDoc(collection(db, "users", auth.currentUser.uid, "contacts"), { name, phone, createdAt: serverTimestamp() });
+        document.getElementById("contactName").value = "";
+        document.getElementById("contactPhone").value = "";
+        status.textContent = "Number saved!";
+        setTimeout(() => status.textContent = "", 1600);
+        await loadContacts();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    };
+
+    window.deleteContact = async (id) => {
+      if (!auth.currentUser) return;
+      await deleteDoc(doc(db, "users", auth.currentUser.uid, "contacts", id));
+      await loadContacts();
+    };
+
+    window.renderContacts = () => {
+      const qText = (document.getElementById("contactSearch").value || "").toLowerCase();
+      const list = document.getElementById("contactsList");
+      document.getElementById("contactsCountBadge").textContent = allContacts.length;
+      const filtered = allContacts.filter((c) =>
+        (c.name || "").toLowerCase().includes(qText) || (c.phone || "").toLowerCase().includes(qText)
+      );
       list.innerHTML = "";
-      snap.forEach((d) => {
+      filtered.forEach((c) => {
         const div = document.createElement("div");
-        div.className = "note-item";
-        div.innerHTML = `<span>${d.data().text.replace(/</g, "&lt;")}</span>
-                         <button class="del-btn" onclick="deleteNote('${d.id}')">Delete</button>`;
+        div.className = "contact-row";
+        div.innerHTML = `<div><strong>${(c.name || "").replace(/</g, "&lt;")}</strong><div class="file-meta">${(c.phone || "").replace(/</g, "&lt;")}</div></div>
+                         <button class="del-btn" onclick="deleteContact('${c.id}')">Del</button>`;
+        list.appendChild(div);
+      });
+    };
+
+    async function loadContacts() {
+      const q = query(collection(db, "users", auth.currentUser.uid, "contacts"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      allContacts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderContacts();
+    }
+
+    /* ---- FILES VAULT (UP TO 300) ---- */
+    window.saveFileEntry = async () => {
+      const fileName = document.getElementById("fileNameInput").value.trim();
+      const fileRef = document.getElementById("fileRefInput").value.trim();
+      const status = document.getElementById("fileStatus");
+      if (!fileName || !auth.currentUser) return;
+      if (allFiles.length >= 300) {
+        status.textContent = "Limit reached: 300 files max.";
+        return;
+      }
+      status.textContent = "Saving...";
+      try {
+        await addDoc(collection(db, "users", auth.currentUser.uid, "files"), { fileName, fileRef, createdAt: serverTimestamp() });
+        document.getElementById("fileNameInput").value = "";
+        document.getElementById("fileRefInput").value = "";
+        status.textContent = "File added!";
+        setTimeout(() => status.textContent = "", 1600);
+        await loadFiles();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    };
+
+    window.deleteFileEntry = async (id) => {
+      if (!auth.currentUser) return;
+      await deleteDoc(doc(db, "users", auth.currentUser.uid, "files", id));
+      await loadFiles();
+    };
+
+    function renderFiles() {
+      const list = document.getElementById("filesList");
+      document.getElementById("filesCountBadge").textContent = `${allFiles.length} / 300 Files`;
+      list.innerHTML = "";
+      allFiles.forEach((f) => {
+        const div = document.createElement("div");
+        div.className = "file-card";
+        div.innerHTML = `<div><div><strong>${(f.fileName || "").replace(/</g, "&lt;")}</strong></div>
+                         <div class="file-meta">${(f.fileRef || "Stored entry").replace(/</g, "&lt;")}</div></div>
+                         <button class="del-btn" onclick="deleteFileEntry('${f.id}')">Del</button>`;
         list.appendChild(div);
       });
     }
 
-    onAuthStateChanged(auth, (user) => {
+    async function loadFiles() {
+      const q = query(collection(db, "users", auth.currentUser.uid, "files"), orderBy("createdAt", "desc"));
+      const snap = await getDocs(q);
+      allFiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderFiles();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
       if (user) {
         document.getElementById("hackerScreen").style.display = "none";
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("notesScreen").style.display = "flex";
-        loadNotes();
+        await Promise.all([loadNotes(), loadContacts(), loadFiles()]);
       }
     });
   </script>
