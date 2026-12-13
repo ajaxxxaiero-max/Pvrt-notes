@@ -320,6 +320,31 @@
     }
     .file-meta { font-size: 0.74rem; color: #94a3b8; word-break: break-word; }
 
+    .stuv-trigger-wrap {
+      margin-top: 6px;
+      display: flex;
+      justify-content: center;
+    }
+    .stuv-trigger-btn {
+      width: 100%;
+      max-width: 320px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(15, 23, 42, 0.95));
+      color: #f5d77f;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .stuv-trigger-btn:hover {
+      border-color: #38f8ff;
+      transform: translateY(-1px);
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 5, 13, 0.82); backdrop-filter: blur(8px);
       display: none; justify-content: center; align-items: center; padding: 16px; z-index: 80;
@@ -580,17 +605,14 @@
         <div id="fileStatus" class="status-msg"></div>
         <div class="files-list" id="filesList"></div>
       </div>
+
+      <!-- Medium Encrypt-Decrypt Button Right Under Files Vault (Inside .lux-shell) -->
+      <div class="stuv-trigger-wrap">
+        <button type="button" id="openStuvCryptoBtn" class="stuv-trigger-btn">
+          Encrypt-Decrypt
+        </button>
+      </div>
     </div>
-            <!-- Medium Encrypt-Decrypt Button Under Files Vault -->
-        <div style="margin-top: 10px; display: flex; justify-content: center;">
-          <button
-            type="button"
-            onclick="openStuvCryptoModal()"
-            style="width: 100%; max-width: 320px; padding: 11px 18px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.55); background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(15, 23, 42, 0.95)); color: #f5d77f; font-weight: 700; font-size: 0.92rem; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);"
-          >
-            Encrypt-Decrypt
-          </button>
-        </div>
   </div>
 
   <!-- ================= TOP-LEFT 3 DOTS MODAL: CONTACTS (TOP 3 + MORE POPUP) & ACCESS LOG ================= -->
@@ -658,6 +680,67 @@
       </div>
       <div class="browser-note">
         Stays inside your vault. Note: Some websites/apps (like WhatsApp Web or Instagram) block embedded frames for security; if a site refuses to load inside the frame, search or try another site here without leaving the vault.
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ENCRYPT-DECRYPT MODAL BOX ================= -->
+  <div class="modal-backdrop" id="stuvCryptoModal" style="z-index: 95;">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="modal-head">
+        <h3>Encrypt-Decrypt</h3>
+        <button class="ghost-btn" type="button" id="closeStuvCryptoBtn">Close ✕</button>
+      </div>
+
+      <!-- ENCRYPT SECTION -->
+      <div class="lux-section" style="margin-bottom: 12px;">
+        <div class="sec-head">
+          <span>ENCRYPT</span>
+          <span>TEXT / LINK / PHOTO / PDF</span>
+        </div>
+        <textarea id="encTextInput" rows="2" placeholder="Write paragraph or paste link..."></textarea>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px;">
+          <input
+            type="file"
+            id="encFileInput"
+            accept="image/*,.pdf,.txt,.csv,.json,.doc,.docx"
+            class="lux-input"
+            style="flex: 1; padding: 8px;"
+          />
+          <button class="cyber-btn" type="button" style="width: auto;" id="runEncryptBtn">
+            Encrypt
+          </button>
+        </div>
+        <div id="encStatus" class="status-msg"></div>
+        <div
+          id="generatedCodeBox"
+          style="display: none; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(2, 6, 16, 0.92); justify-content: space-between; align-items: center; gap: 8px;"
+        >
+          <strong id="generatedCodeText" style="color: #38f8ff; letter-spacing: 1px;"></strong>
+          <button class="ghost-btn" type="button" id="copyStuvCodeBtn">Copy</button>
+        </div>
+      </div>
+
+      <!-- DECRYPT SECTION WITH LONG INPUT LINE -->
+      <div class="lux-section" style="margin-bottom: 0;">
+        <div class="sec-head">
+          <span>DECRYPT</span>
+          <span>ANY DEVICE</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <input
+            type="text"
+            id="decCodeInput"
+            class="lux-input"
+            style="width: 100%;"
+            placeholder="Paste code here (e.g. STUV-03456-WEE)..."
+          />
+          <button class="cyber-btn" type="button" id="runDecryptBtn">
+            Decrypt
+          </button>
+        </div>
+        <div id="decStatus" class="status-msg"></div>
+        <div id="decOutputBox" style="margin-top: 8px;"></div>
       </div>
     </div>
   </div>
@@ -953,9 +1036,23 @@
     document.getElementById("openChromeBtn").addEventListener("click", () => {
       document.getElementById("chromeBrowserModal").classList.add("open");
     });
+
+    /* ---- Open / Close Encrypt-Decrypt Modal Instantly ---- */
+    window.openStuvCryptoModal = () => {
+      document.getElementById("stuvCryptoModal").classList.add("open");
+    };
+    window.closeStuvCryptoModal = () => {
+      document.getElementById("stuvCryptoModal").classList.remove("open");
+    };
+    document.getElementById("openStuvCryptoBtn").addEventListener("click", () => {
+      window.openStuvCryptoModal();
+    });
+    document.getElementById("closeStuvCryptoBtn").addEventListener("click", () => {
+      window.closeStuvCryptoModal();
+    });
   </script>
 
-  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES ================= -->
+  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES + ENCRYPT/DECRYPT ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1306,6 +1403,165 @@
       renderFiles();
     }
 
+    /* ---- ENCRYPT / DECRYPT (STUV-XXXXX-WEE) ---- */
+    function makeStuvCode() {
+      const num = Math.floor(10000 + Math.random() * 90000);
+      return `STUV-${num}-WEE`;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.copyGeneratedStuvCode = () => {
+      const code = document.getElementById("generatedCodeText").textContent.trim();
+      if (!code) return;
+      navigator.clipboard?.writeText(code);
+      document.getElementById("encStatus").textContent = `Copied: ${code}`;
+    };
+
+    window.encryptToStuvCode = async () => {
+      const user = auth.currentUser;
+      const status = document.getElementById("encStatus");
+      const textVal = (document.getElementById("encTextInput").value || "").trim();
+      const fileEl = document.getElementById("encFileInput");
+      const file = fileEl.files && fileEl.files[0];
+
+      if (!user) {
+        status.textContent = "Login required.";
+        return;
+      }
+      if (!textVal && !file) {
+        status.textContent = "Enter text/link or choose a photo/PDF.";
+        return;
+      }
+
+      let fileDataUrl = "";
+      let fileName = "";
+      let fileType = "";
+
+      if (file) {
+        if (file.size > 680 * 1024) {
+          status.textContent = "Keep file under ~680 KB for fast Firestore save.";
+          return;
+        }
+        fileDataUrl = await readFileAsDataUrl(file);
+        fileName = file.name;
+        fileType = file.type || "application/octet-stream";
+      }
+
+      status.textContent = "Encrypting...";
+      try {
+        let code = makeStuvCode();
+        for (let i = 0; i < 5; i++) {
+          const existsSnap = await getDocs(
+            query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
+          );
+          if (existsSnap.empty) break;
+          code = makeStuvCode();
+        }
+
+        const kind = file
+          ? (fileType.startsWith("image/") ? "image" : "file")
+          : (/^https?:\/\//i.test(textVal) ? "link" : "text");
+
+        await addDoc(collection(db, "users", user.uid, "stuv_items"), {
+          code,
+          kind,
+          text: textVal,
+          fileName,
+          fileType,
+          fileDataUrl,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("encTextInput").value = "";
+        fileEl.value = "";
+        status.textContent = "Code generated!";
+        const box = document.getElementById("generatedCodeBox");
+        box.style.display = "flex";
+        document.getElementById("generatedCodeText").textContent = code;
+        document.getElementById("decCodeInput").value = code;
+      } catch (err) {
+        status.textContent = "Encrypt error: " + err.message;
+      }
+    };
+
+    window.decryptFromStuvCode = async () => {
+      const user = auth.currentUser;
+      const code = (document.getElementById("decCodeInput").value || "").trim().toUpperCase();
+      const status = document.getElementById("decStatus");
+      const out = document.getElementById("decOutputBox");
+      out.innerHTML = "";
+
+      if (!user) {
+        status.textContent = "Login required.";
+        return;
+      }
+      if (!code) {
+        status.textContent = "Paste a STUV-XXXXX-WEE code first.";
+        return;
+      }
+
+      status.textContent = "Decrypting...";
+      try {
+        const snap = await getDocs(
+          query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
+        );
+        if (snap.empty) {
+          status.textContent = "Code not found.";
+          return;
+        }
+
+        const data = snap.docs[0].data();
+        status.textContent = `Ready (${data.kind.toUpperCase()})`;
+
+        if (data.text) {
+          const safeText = data.text.replace(/</g, "&lt;");
+          const isLink = /^https?:\/\//i.test(data.text.trim());
+          const textBlock = document.createElement("div");
+          textBlock.className = "file-card";
+          textBlock.style.flexDirection = "column";
+          textBlock.style.alignItems = "flex-start";
+          textBlock.innerHTML = isLink
+            ? `<div><strong>Link:</strong> <a href="${safeText}" target="_blank" rel="noopener noreferrer" style="color:#38f8ff;">${safeText}</a></div>`
+            : `<div style="white-space:pre-wrap; word-break:break-word;">${safeText}</div>`;
+          out.appendChild(textBlock);
+        }
+
+        if (data.fileDataUrl) {
+          const mediaBlock = document.createElement("div");
+          mediaBlock.className = "file-card";
+          mediaBlock.style.marginTop = "8px";
+          mediaBlock.style.flexDirection = "column";
+          mediaBlock.style.alignItems = "flex-start";
+          const safeName = (data.fileName || "stuv_download").replace(/</g, "&lt;");
+
+          let html = `<div style="margin-bottom:8px;"><strong>File:</strong> ${safeName}</div>`;
+          if (data.fileType && data.fileType.startsWith("image/")) {
+            html += `<img src="${data.fileDataUrl}" alt="${safeName}" style="max-width:100%; max-height:240px; border-radius:10px; margin-bottom:8px;" />`;
+          }
+          html += `<a class="ghost-btn" href="${data.fileDataUrl}" download="${safeName}" style="text-decoration:none;">Download</a>`;
+          mediaBlock.innerHTML = html;
+          out.appendChild(mediaBlock);
+        }
+      } catch (err) {
+        status.textContent = "Decrypt error: " + err.message;
+      }
+    };
+
+    document.getElementById("runEncryptBtn").addEventListener("click", () => window.encryptToStuvCode());
+    document.getElementById("copyStuvCodeBtn").addEventListener("click", () => window.copyGeneratedStuvCode());
+    document.getElementById("runDecryptBtn").addEventListener("click", () => window.decryptFromStuvCode());
+    document.getElementById("decCodeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") window.decryptFromStuvCode();
+    });
+
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         document.getElementById("hackerScreen").style.display = "none";
@@ -1314,214 +1570,6 @@
         await Promise.all([loadNotes(), loadContacts(), loadFiles(), loadAccessLogs()]);
       }
     });
-    window.openStuvCryptoModal = () => {
-  document.getElementById("stuvCryptoModal").classList.add("open");
-};
-window.closeStuvCryptoModal = () => {
-  document.getElementById("stuvCryptoModal").classList.remove("open");
-};
-
-function makeStuvCode() {
-  const num = Math.floor(10000 + Math.random() * 90000);
-  return `STUV-${num}-WEE`;
-}
-
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-window.copyGeneratedStuvCode = () => {
-  const code = document.getElementById("generatedCodeText").textContent.trim();
-  if (!code) return;
-  navigator.clipboard?.writeText(code);
-  document.getElementById("encStatus").textContent = `Copied: ${code}`;
-};
-
-window.encryptToStuvCode = async () => {
-  const user = auth.currentUser;
-  const status = document.getElementById("encStatus");
-  const textVal = (document.getElementById("encTextInput").value || "").trim();
-  const fileEl = document.getElementById("encFileInput");
-  const file = fileEl.files && fileEl.files[0];
-
-  if (!user) {
-    status.textContent = "Login required.";
-    return;
-  }
-  if (!textVal && !file) {
-    status.textContent = "Enter text/link or choose a photo/PDF.";
-    return;
-  }
-
-  let fileDataUrl = "";
-  let fileName = "";
-  let fileType = "";
-
-  if (file) {
-    if (file.size > 680 * 1024) {
-      status.textContent = "Keep file under ~680 KB for fast Firestore save.";
-      return;
-    }
-    fileDataUrl = await readFileAsDataUrl(file);
-    fileName = file.name;
-    fileType = file.type || "application/octet-stream";
-  }
-
-  status.textContent = "Encrypting...";
-  let code = makeStuvCode();
-  for (let i = 0; i < 5; i++) {
-    const existsSnap = await getDocs(
-      query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
-    );
-    if (existsSnap.empty) break;
-    code = makeStuvCode();
-  }
-
-  const kind = file
-    ? (fileType.startsWith("image/") ? "image" : "file")
-    : (/^https?:\/\//i.test(textVal) ? "link" : "text");
-
-  await addDoc(collection(db, "users", user.uid, "stuv_items"), {
-    code,
-    kind,
-    text: textVal,
-    fileName,
-    fileType,
-    fileDataUrl,
-    createdAt: serverTimestamp()
-  });
-
-  document.getElementById("encTextInput").value = "";
-  fileEl.value = "";
-  status.textContent = "Code generated!";
-  const box = document.getElementById("generatedCodeBox");
-  box.style.display = "flex";
-  document.getElementById("generatedCodeText").textContent = code;
-  document.getElementById("decCodeInput").value = code;
-};
-
-window.decryptFromStuvCode = async () => {
-  const user = auth.currentUser;
-  const code = (document.getElementById("decCodeInput").value || "").trim().toUpperCase();
-  const status = document.getElementById("decStatus");
-  const out = document.getElementById("decOutputBox");
-  out.innerHTML = "";
-
-  if (!user) {
-    status.textContent = "Login required.";
-    return;
-  }
-  if (!code) {
-    status.textContent = "Paste a STUV-XXXXX-WEE code first.";
-    return;
-  }
-
-  status.textContent = "Decrypting...";
-  const snap = await getDocs(
-    query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
-  );
-  if (snap.empty) {
-    status.textContent = "Code not found.";
-    return;
-  }
-
-  const data = snap.docs[0].data();
-  status.textContent = `Ready (${data.kind.toUpperCase()})`;
-
-  if (data.text) {
-    const safeText = data.text.replace(/</g, "&lt;");
-    const isLink = /^https?:\/\//i.test(data.text.trim());
-    const textBlock = document.createElement("div");
-    textBlock.className = "file-card";
-    textBlock.style.flexDirection = "column";
-    textBlock.style.alignItems = "flex-start";
-    textBlock.innerHTML = isLink
-      ? `<div><strong>Link:</strong> <a href="${safeText}" target="_blank" rel="noopener noreferrer" style="color:#38f8ff;">${safeText}</a></div>`
-      : `<div style="white-space:pre-wrap; word-break:break-word;">${safeText}</div>`;
-    out.appendChild(textBlock);
-  }
-
-  if (data.fileDataUrl) {
-    const mediaBlock = document.createElement("div");
-    mediaBlock.className = "file-card";
-    mediaBlock.style.marginTop = "8px";
-    mediaBlock.style.flexDirection = "column";
-    mediaBlock.style.alignItems = "flex-start";
-    const safeName = (data.fileName || "stuv_download").replace(/</g, "&lt;");
-
-    let html = `<div style="margin-bottom:8px;"><strong>File:</strong> ${safeName}</div>`;
-    if (data.fileType && data.fileType.startsWith("image/")) {
-      html += `<img src="${data.fileDataUrl}" alt="${safeName}" style="max-width:100%; max-height:240px; border-radius:10px; margin-bottom:8px;" />`;
-    }
-    html += `<a class="ghost-btn" href="${data.fileDataUrl}" download="${safeName}" style="text-decoration:none;">Download</a>`;
-    mediaBlock.innerHTML = html;
-    out.appendChild(mediaBlock);
-  }
-};
-
   </script>
-  <div class="modal-backdrop" id="stuvCryptoModal" style="z-index: 86;">
-  <div class="modal-card" style="max-width: 560px;">
-    <div class="modal-head">
-      <h3>Encrypt-Decrypt</h3>
-      <button class="ghost-btn" type="button" onclick="window.closeStuvCryptoModal && window.closeStuvCryptoModal()">Close ✕</button>
-    </div>
-
-    <div class="lux-section" style="margin-bottom: 12px;">
-      <div class="sec-head">
-        <span>ENCRYPT</span>
-        <span>TEXT / LINK / PHOTO / PDF</span>
-      </div>
-      <textarea id="encTextInput" rows="2" placeholder="Write paragraph or paste link..."></textarea>
-      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px;">
-        <input
-          type="file"
-          id="encFileInput"
-          accept="image/*,.pdf,.txt,.csv,.json,.doc,.docx"
-          class="lux-input"
-          style="flex: 1; padding: 8px;"
-        />
-        <button class="cyber-btn" type="button" style="width: auto;" onclick="window.encryptToStuvCode && window.encryptToStuvCode()">
-          Encrypt
-        </button>
-      </div>
-      <div id="encStatus" class="status-msg"></div>
-      <div
-        id="generatedCodeBox"
-        style="display: none; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(2, 6, 16, 0.92); justify-content: space-between; align-items: center; gap: 8px;"
-      >
-        <strong id="generatedCodeText" style="color: #38f8ff; letter-spacing: 1px;"></strong>
-        <button class="ghost-btn" type="button" onclick="window.copyGeneratedStuvCode && window.copyGeneratedStuvCode()">Copy</button>
-      </div>
-    </div>
-
-    <div class="lux-section" style="margin-bottom: 0;">
-      <div class="sec-head">
-        <span>DECRYPT</span>
-        <span>ANY DEVICE</span>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <input
-          type="text"
-          id="decCodeInput"
-          class="lux-input"
-          style="width: 100%;"
-          placeholder="Paste code here (e.g. STUV-03456-WEE)..."
-          onkeydown="if (event.key === 'Enter') window.decryptFromStuvCode && window.decryptFromStuvCode()"
-        />
-        <button class="cyber-btn" type="button" onclick="window.decryptFromStuvCode && window.decryptFromStuvCode()">
-          Decrypt
-        </button>
-      </div>
-      <div id="decStatus" class="status-msg"></div>
-      <div id="decOutputBox" style="margin-top: 8px;"></div>
-    </div>
-  </div>
-</div>
 </body>
 </html>
