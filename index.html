@@ -1076,14 +1076,13 @@
     let allContacts = [];
     let allFiles = [];
     let secretCheckinBusy = false;
-    let isAutoLocked = false;
 
-    function lockVaultOnExit() {
-      if (!auth.currentUser || isAutoLocked) return;
-      const notesVisible = document.getElementById("notesScreen").style.display !== "none";
-      if (!notesVisible) return;
+    // Default-ah true: site open/reopen pannumbodhu direct-ah ulla pogama lock-la irukkum
+    let isVaultLocked = true;
+    let manualLoginInProgress = false;
 
-      isAutoLocked = true;
+    function applyLockScreen() {
+      isVaultLocked = true;
       document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
       document.getElementById("notesScreen").style.display = "none";
       document.getElementById("loginScreen").style.display = "none";
@@ -1094,9 +1093,9 @@
     window.logout = async () => {
       const saveStatus = document.getElementById("saveStatus");
       if (saveStatus) {
-        saveStatus.textContent = "Manual Lock disabled. Auto-locks when leaving site.";
+        saveStatus.textContent = "Lock button disabled. Auto-locks when leaving site.";
         setTimeout(() => {
-          if (saveStatus.textContent === "Manual Lock disabled. Auto-locks when leaving site.") {
+          if (saveStatus.textContent === "Lock button disabled. Auto-locks when leaving site.") {
             saveStatus.textContent = "";
           }
         }, 2500);
@@ -1106,18 +1105,18 @@
     // Website-ah vittu veliya pona udane automatic lock
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
-        lockVaultOnExit();
+        applyLockScreen();
       }
     });
 
     window.addEventListener("pagehide", () => {
-      lockVaultOnExit();
+      applyLockScreen();
     });
 
     window.addEventListener("blur", () => {
       setTimeout(() => {
         if (!document.hasFocus()) {
-          lockVaultOnExit();
+          applyLockScreen();
         }
       }, 220);
     });
@@ -1127,10 +1126,18 @@
       const pass = document.getElementById("password").value;
       const status = document.getElementById("loginStatus");
       status.textContent = "Authenticating...";
+      manualLoginInProgress = true;
       try {
         await signInWithEmailAndPassword(auth, email, pass);
+        isVaultLocked = false;
+        manualLoginInProgress = false;
         status.textContent = "";
+        document.getElementById("hackerScreen").style.display = "none";
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("notesScreen").style.display = "flex";
+        await Promise.all([loadNotes(), loadContacts(), loadFiles(), loadAccessLogs()]);
       } catch (err) {
+        manualLoginInProgress = false;
         status.textContent = "Error: " + err.message;
       }
     };
@@ -1213,6 +1220,7 @@
     });
 
     async function loadNotes() {
+      if (!auth.currentUser) return;
       const q = query(collection(db, "users", auth.currentUser.uid, "notes"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
       allNotes = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1299,6 +1307,7 @@
     };
 
     async function loadContacts() {
+      if (!auth.currentUser) return;
       const q = query(collection(db, "users", auth.currentUser.uid, "contacts"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
       allContacts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1435,6 +1444,7 @@
     }
 
     async function loadFiles() {
+      if (!auth.currentUser) return;
       const q = query(collection(db, "users", auth.currentUser.uid, "files"), orderBy("createdAt", "desc"));
       const snap = await getDocs(q);
       allFiles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1600,13 +1610,15 @@
       if (e.key === "Enter") window.decryptFromStuvCode();
     });
 
+    // Page open / reload / Chrome recent-apps reopen-la direct-ah #notesScreen pogama lock screen-la nikkum
     onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        isAutoLocked = false;
+      if (user && !isVaultLocked && !manualLoginInProgress) {
         document.getElementById("hackerScreen").style.display = "none";
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("notesScreen").style.display = "flex";
         await Promise.all([loadNotes(), loadContacts(), loadFiles(), loadAccessLogs()]);
+      } else if (!manualLoginInProgress) {
+        applyLockScreen();
       }
     });
   </script>
