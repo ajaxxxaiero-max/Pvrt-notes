@@ -672,7 +672,7 @@
         <iframe id="inAppFrame" src="https://www.wikipedia.org/" referrerpolicy="no-referrer"></iframe>
       </div>
       <div class="browser-note">
-        Stays inside your vault. Note: Some websites/apps (like WhatsApp Web or Instagram) block embedded frames for security; if a site refuses to load inside the frame, search or try another site here without leaving the vault.
+        Stays inside your vault. Note: Some websites/apps (like WhatsApp Web or Instagram) block embedded frames for security.
       </div>
     </div>
   </div>
@@ -736,7 +736,7 @@
     </div>
   </div>
 
-  <!-- ================= TOY WIDGETS + GRAPH + SPREAD LOGIC ================= -->
+  <!-- ================= TOY WIDGETS + GRAPH + FINGERPRINT -> LOGIN FLOW ================= -->
   <script>
     const toyLog = document.getElementById("toyLog");
     const setLog = (msg) => { toyLog.textContent = msg; };
@@ -963,6 +963,23 @@
     }
 
     let fpHoldStart = null, fpAnimFrame = null, loginUnlocked = false;
+
+    window.resetBiometricFlow = () => {
+      fpHoldStart = null;
+      loginUnlocked = false;
+      puzzleSolved = false;
+      points = [50, 75, 50, 100];
+      drawGraph();
+      cancelAnimationFrame(fpAnimFrame);
+      fpSensor.classList.remove("holding");
+      fpText.textContent = "VERIFY BIOMETRIC";
+      document.getElementById("fingerprintOverlay").classList.remove("visible");
+      circuitSvg.classList.remove("active");
+      setCircuitProgress(0);
+      wave.style.opacity = 0;
+      wave.style.transform = "translate(-50%, -50%) scale(0)";
+    };
+
     function updateBrightnessSpread() {
       if (!fpHoldStart || loginUnlocked) return;
       const progress = Math.min(((Date.now() - fpHoldStart) / 1000) / 5, 1);
@@ -1070,19 +1087,18 @@
     let allFiles = [];
     let secretCheckinBusy = false;
 
-    // Default-ah true: initial open / Chrome reopen-la direct-ah ulla pogama lock screen-la nikkum
     let isVaultLocked = true;
     let manualLoginInProgress = false;
 
     function lockScreenNow() {
       isVaultLocked = true;
+      window.resetBiometricFlow?.();
       document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
       document.getElementById("notesScreen").style.display = "none";
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("hackerScreen").style.display = "grid";
     }
 
-    // Manual Lock button touch pannaa lock aagi hacker screen-ku pogum
     window.logout = async () => {
       lockScreenNow();
       try {
@@ -1090,7 +1106,6 @@
       } catch (_) {}
     };
 
-    // Website-ah vittu veliya pona udane automatic lock
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         lockScreenNow();
@@ -1439,7 +1454,7 @@
       renderFiles();
     }
 
-    /* ---- ENCRYPT / DECRYPT (STUV-XXXXX-WEE) ---- */
+    /* ---- ENCRYPT / DECRYPT (STUV-XXXXX-WEE -> shared_stuv + users/{uid}/stuv_items) ---- */
     function makeStuvCode() {
       const num = Math.floor(10000 + Math.random() * 90000);
       return `STUV-${num}-WEE`;
@@ -1496,7 +1511,7 @@
         let code = makeStuvCode();
         for (let i = 0; i < 5; i++) {
           const existsSnap = await getDocs(
-            query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
+            query(collection(db, "shared_stuv"), where("code", "==", code))
           );
           if (existsSnap.empty) break;
           code = makeStuvCode();
@@ -1506,7 +1521,7 @@
           ? (fileType.startsWith("image/") ? "image" : "file")
           : (/^https?:\/\//i.test(textVal) ? "link" : "text");
 
-        await addDoc(collection(db, "users", user.uid, "stuv_items"), {
+        const payload = {
           code,
           kind,
           text: textVal,
@@ -1514,7 +1529,15 @@
           fileType,
           fileDataUrl,
           createdAt: serverTimestamp()
-        });
+        };
+
+        await Promise.all([
+          addDoc(collection(db, "users", user.uid, "stuv_items"), payload),
+          addDoc(collection(db, "shared_stuv"), {
+            ...payload,
+            ownerUid: user.uid
+          })
+        ]);
 
         document.getElementById("encTextInput").value = "";
         fileEl.value = "";
@@ -1529,16 +1552,11 @@
     };
 
     window.decryptFromStuvCode = async () => {
-      const user = auth.currentUser;
       const code = (document.getElementById("decCodeInput").value || "").trim().toUpperCase();
       const status = document.getElementById("decStatus");
       const out = document.getElementById("decOutputBox");
       out.innerHTML = "";
 
-      if (!user) {
-        status.textContent = "Login required.";
-        return;
-      }
       if (!code) {
         status.textContent = "Paste a STUV-XXXXX-WEE code first.";
         return;
@@ -1547,7 +1565,7 @@
       status.textContent = "Decrypting...";
       try {
         const snap = await getDocs(
-          query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
+          query(collection(db, "shared_stuv"), where("code", "==", code))
         );
         if (snap.empty) {
           status.textContent = "Code not found.";
@@ -1555,7 +1573,7 @@
         }
 
         const data = snap.docs[0].data();
-        status.textContent = `Ready (${data.kind.toUpperCase()})`;
+        status.textContent = `Ready (${(data.kind || "ITEM").toUpperCase()})`;
 
         if (data.text) {
           const safeText = data.text.replace(/</g, "&lt;");
