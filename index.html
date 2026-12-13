@@ -547,11 +547,11 @@
   <!-- ================= PAGE 3: PREMIUM LUXURY PRIVATE VAULT ================= -->
   <div id="notesScreen">
     <div class="lux-shell">
-      <!-- Top Bar: Left 3 Dots, Center Private Notes, Lock, Top-Right C Circle -->
+      <!-- Top Bar: Left 3 Dots, Center Private Notes, Lock (Disabled on Click), Top-Right C Circle -->
       <div class="lux-topbar">
         <button class="dots-btn" id="openMenuModalBtn" title="Contacts & Access Log">⋮</button>
         <div class="lux-title">Private Notes</div>
-        <button class="lock-btn" onclick="logout()">Lock</button>
+        <button class="lock-btn" type="button" onclick="logout()">Lock</button>
         <button class="chrome-circle-btn" id="openChromeBtn" title="In-App Search Browser">C</button>
       </div>
 
@@ -1052,10 +1052,10 @@
     });
   </script>
 
-  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES + ENCRYPT/DECRYPT ================= -->
+  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES + ENCRYPT/DECRYPT + AUTO-LOCK ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1078,6 +1078,51 @@
     let allContacts = [];
     let allFiles = [];
     let secretCheckinBusy = false;
+    let isAutoLocked = false;
+
+    function lockVaultOnExit() {
+      if (!auth.currentUser || isAutoLocked) return;
+      const notesVisible = document.getElementById("notesScreen").style.display !== "none";
+      if (!notesVisible) return;
+
+      isAutoLocked = true;
+      document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+      document.getElementById("notesScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("hackerScreen").style.display = "grid";
+    }
+
+    // Lock button touch pannaa lock aagaadhu
+    window.logout = async () => {
+      const saveStatus = document.getElementById("saveStatus");
+      if (saveStatus) {
+        saveStatus.textContent = "Manual Lock disabled. Auto-locks when leaving site.";
+        setTimeout(() => {
+          if (saveStatus.textContent === "Manual Lock disabled. Auto-locks when leaving site.") {
+            saveStatus.textContent = "";
+          }
+        }, 2500);
+      }
+    };
+
+    // Website-ah vittu veliya pona udane automatic lock
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        lockVaultOnExit();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      lockVaultOnExit();
+    });
+
+    window.addEventListener("blur", () => {
+      setTimeout(() => {
+        if (!document.hasFocus()) {
+          lockVaultOnExit();
+        }
+      }, 220);
+    });
 
     window.login = async () => {
       const email = document.getElementById("email").value.trim();
@@ -1090,11 +1135,6 @@
       } catch (err) {
         status.textContent = "Error: " + err.message;
       }
-    };
-
-    window.logout = async () => {
-      await signOut(auth);
-      location.reload();
     };
 
     /* ---- 3-SLOT SWIPEABLE NOTES ---- */
@@ -1564,6 +1604,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
+        isAutoLocked = false;
         document.getElementById("hackerScreen").style.display = "none";
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("notesScreen").style.display = "flex";
