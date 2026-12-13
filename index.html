@@ -591,7 +591,6 @@
             Encrypt-Decrypt
           </button>
         </div>
-
   </div>
 
   <!-- ================= TOP-LEFT 3 DOTS MODAL: CONTACTS (TOP 3 + MORE POPUP) & ACCESS LOG ================= -->
@@ -1466,5 +1465,63 @@ window.decryptFromStuvCode = async () => {
 };
 
   </script>
+  <div class="modal-backdrop" id="stuvCryptoModal" style="z-index: 86;">
+  <div class="modal-card" style="max-width: 560px;">
+    <div class="modal-head">
+      <h3>Encrypt-Decrypt</h3>
+      <button class="ghost-btn" type="button" onclick="window.closeStuvCryptoModal && window.closeStuvCryptoModal()">Close ✕</button>
+    </div>
+
+    <div class="lux-section" style="margin-bottom: 12px;">
+      <div class="sec-head">
+        <span>ENCRYPT</span>
+        <span>TEXT / LINK / PHOTO / PDF</span>
+      </div>
+      <textarea id="encTextInput" rows="2" placeholder="Write paragraph or paste link..."></textarea>
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px;">
+        <input
+          type="file"
+          id="encFileInput"
+          accept="image/*,.pdf,.txt,.csv,.json,.doc,.docx"
+          class="lux-input"
+          style="flex: 1; padding: 8px;"
+        />
+        <button class="cyber-btn" type="button" style="width: auto;" onclick="window.encryptToStuvCode && window.encryptToStuvCode()">
+          Encrypt
+        </button>
+      </div>
+      <div id="encStatus" class="status-msg"></div>
+      <div
+        id="generatedCodeBox"
+        style="display: none; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(2, 6, 16, 0.92); justify-content: space-between; align-items: center; gap: 8px;"
+      >
+        <strong id="generatedCodeText" style="color: #38f8ff; letter-spacing: 1px;"></strong>
+        <button class="ghost-btn" type="button" onclick="window.copyGeneratedStuvCode && window.copyGeneratedStuvCode()">Copy</button>
+      </div>
+    </div>
+
+    <div class="lux-section" style="margin-bottom: 0;">
+      <div class="sec-head">
+        <span>DECRYPT</span>
+        <span>ANY DEVICE</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <input
+          type="text"
+          id="decCodeInput"
+          class="lux-input"
+          style="width: 100%;"
+          placeholder="Paste code here (e.g. STUV-03456-WEE)..."
+          onkeydown="if (event.key === 'Enter') window.decryptFromStuvCode && window.decryptFromStuvCode()"
+        />
+        <button class="cyber-btn" type="button" onclick="window.decryptFromStuvCode && window.decryptFromStuvCode()">
+          Decrypt
+        </button>
+      </div>
+      <div id="decStatus" class="status-msg"></div>
+      <div id="decOutputBox" style="margin-top: 8px;"></div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
