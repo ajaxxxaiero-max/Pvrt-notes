@@ -1086,6 +1086,34 @@
     let allContacts = [];
     let allFiles = [];
     let secretCheckinBusy = false;
+    let isPickingFile = false;
+    const encFileInputEl = document.getElementById("encFileInput");
+
+    if (encFileInputEl) {
+      encFileInputEl.addEventListener("pointerdown", () => {
+        isPickingFile = true;
+      });
+      encFileInputEl.addEventListener("change", () => {
+        setTimeout(() => {
+          isPickingFile = false;
+        }, 500);
+      });
+      encFileInputEl.addEventListener("cancel", () => {
+        isPickingFile = false;
+      });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && !isPickingFile) {
+        lockScreenNow();
+      }
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (!isPickingFile) {
+        lockScreenNow();
+      }
+    });
 
     let isVaultLocked = true;
     let manualLoginInProgress = false;
