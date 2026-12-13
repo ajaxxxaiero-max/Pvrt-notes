@@ -145,9 +145,6 @@
       appId: "1:328382083928:web:ee262e6a14fbb6e4a36b2d"
     };
 
-    // Intha simple portal unga vault-la irundhu encrypt panna STUV items-ah fetch pannum
-    const OWNER_UID = "yuvFDn36LaRHTDmn5cZbi4JF8x23";
-
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -164,6 +161,10 @@
         .replace(/"/g, "&quot;");
     }
 
+    function isSafeUrl(url) {
+      return /^https?:\/\//i.test(String(url || "").trim());
+    }
+
     async function runDecrypt() {
       const code = codeInput.value.trim().toUpperCase();
       outputBox.innerHTML = "";
@@ -177,7 +178,7 @@
 
       try {
         const q = query(
-          collection(db, "users", OWNER_UID, "stuv_items"),
+          collection(db, "shared_stuv"),
           where("code", "==", code)
         );
         const snap = await getDocs(q);
@@ -191,17 +192,17 @@
         statusMsg.textContent = `Decrypted (${(data.kind || "ITEM").toUpperCase()})`;
 
         if (data.text) {
+          const trimmed = data.text.trim();
           const safeText = escapeHtml(data.text);
-          const isLink = /^https?:\/\//i.test(data.text.trim());
           const textDiv = document.createElement("div");
           textDiv.className = "box";
-          textDiv.innerHTML = isLink
-            ? `<strong>Link:</strong> <a href="${safeText}" target="_blank" rel="noopener noreferrer">${safeText}</a>`
+          textDiv.innerHTML = isSafeUrl(trimmed)
+            ? `<strong>Link:</strong> <a href="${escapeHtml(trimmed)}" target="_blank" rel="noopener noreferrer">${safeText}</a>`
             : `<div style="white-space:pre-wrap;">${safeText}</div>`;
           outputBox.appendChild(textDiv);
         }
 
-        if (data.fileDataUrl) {
+        if (data.fileDataUrl && /^data:[\w/+.-]+;base64,/i.test(data.fileDataUrl)) {
           const safeName = escapeHtml(data.fileName || "decrypted_file");
           const fileDiv = document.createElement("div");
           fileDiv.className = "box";
@@ -214,7 +215,7 @@
           outputBox.appendChild(fileDiv);
         }
       } catch (err) {
-        statusMsg.textContent = "Access error: Check Firestore read rules for stuv_items.";
+        statusMsg.textContent = "Decrypt error: " + err.message;
       }
     }
 
