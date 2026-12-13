@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STUV // Simple Decrypt</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #10203a 0%, #050811 70%);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(165deg, rgba(16, 22, 38, 0.96), rgba(7, 11, 22, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    h1 {
+      font-size: 1.25rem;
+      color: #f5d77f;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .sub {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(3, 6, 14, 0.92);
+      color: #ffffff;
+      font-size: 0.95rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    input:focus {
+      border-color: #38f8ff;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #d4af37, #f5d77f);
+      color: #090d16;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: #e6c76b;
+      text-align: center;
+    }
+    .output {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box {
+      background: rgba(5, 9, 20, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .box a {
+      color: #38f8ff;
+      text-decoration: none;
+    }
+    .box img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+    }
+    .dl-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.12);
+      color: #f5d77f !important;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>STUV Decrypt Portal</h1>
+    <p class="sub">Enter your STUV-XXXXX-WEE code to view shared content</p>
+
+    <div class="input-group">
+      <input
+        type="text"
+        id="codeInput"
+        placeholder="STUV-03456-WEE"
+        autocomplete="off"
+      />
+      <button type="button" id="decryptBtn">Decrypt</button>
+    </div>
+
+    <div class="status" id="statusMsg"></div>
+    <div class="output" id="outputBox"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBv2P6Cj-CDHYBCbRPktHKUjsj706W31Zs",
+      authDomain: "stuv-wee.firebaseapp.com",
+      projectId: "stuv-wee",
+      storageBucket: "stuv-wee.firebasestorage.app",
+      messagingSenderId: "328382083928",
+      appId: "1:328382083928:web:ee262e6a14fbb6e4a36b2d"
+    };
+
+    // Intha simple portal unga vault-la irundhu encrypt panna STUV items-ah fetch pannum
+    const OWNER_UID = "yuvFDn36LaRHTDmn5cZbi4JF8x23";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const codeInput = document.getElementById("codeInput");
+    const decryptBtn = document.getElementById("decryptBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const outputBox = document.getElementById("outputBox");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function runDecrypt() {
+      const code = codeInput.value.trim().toUpperCase();
+      outputBox.innerHTML = "";
+
+      if (!code) {
+        statusMsg.textContent = "Please enter a STUV-XXXXX-WEE code.";
+        return;
+      }
+
+      statusMsg.textContent = "Decrypting...";
+
+      try {
+        const q = query(
+          collection(db, "users", OWNER_UID, "stuv_items"),
+          where("code", "==", code)
+        );
+        const snap = await getDocs(q);
+
+        if (snap.empty) {
+          statusMsg.textContent = "No matching item found for this code.";
+          return;
+        }
+
+        const data = snap.docs[0].data();
+        statusMsg.textContent = `Decrypted (${(data.kind || "ITEM").toUpperCase()})`;
+
+        if (data.text) {
+          const safeText = escapeHtml(data.text);
+          const isLink = /^https?:\/\//i.test(data.text.trim());
+          const textDiv = document.createElement("div");
+          textDiv.className = "box";
+          textDiv.innerHTML = isLink
+            ? `<strong>Link:</strong> <a href="${safeText}" target="_blank" rel="noopener noreferrer">${safeText}</a>`
+            : `<div style="white-space:pre-wrap;">${safeText}</div>`;
+          outputBox.appendChild(textDiv);
+        }
+
+        if (data.fileDataUrl) {
+          const safeName = escapeHtml(data.fileName || "decrypted_file");
+          const fileDiv = document.createElement("div");
+          fileDiv.className = "box";
+          let html = `<div><strong>File:</strong> ${safeName}</div>`;
+          if (data.fileType && data.fileType.startsWith("image/")) {
+            html += `<img src="${data.fileDataUrl}" alt="${safeName}" />`;
+          }
+          html += `<a class="dl-btn" href="${data.fileDataUrl}" download="${safeName}">Download File</a>`;
+          fileDiv.innerHTML = html;
+          outputBox.appendChild(fileDiv);
+        }
+      } catch (err) {
+        statusMsg.textContent = "Access error: Check Firestore read rules for stuv_items.";
+      }
+    }
+
+    decryptBtn.addEventListener("click", runDecrypt);
+    codeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runDecrypt();
+    });
+  </script>
+</body>
+</html>
