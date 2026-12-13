@@ -581,6 +581,17 @@
         <div class="files-list" id="filesList"></div>
       </div>
     </div>
+            <!-- Medium Encrypt-Decrypt Button Under Files Vault -->
+        <div style="margin-top: 10px; display: flex; justify-content: center;">
+          <button
+            type="button"
+            onclick="openStuvCryptoModal()"
+            style="width: 100%; max-width: 320px; padding: 11px 18px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.55); background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(15, 23, 42, 0.95)); color: #f5d77f; font-weight: 700; font-size: 0.92rem; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);"
+          >
+            Encrypt-Decrypt
+          </button>
+        </div>
+
   </div>
 
   <!-- ================= TOP-LEFT 3 DOTS MODAL: CONTACTS (TOP 3 + MORE POPUP) & ACCESS LOG ================= -->
@@ -949,7 +960,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBv2P6Cj-CDHYBCbRPktHKUjsj706W31Zs",
@@ -1304,6 +1315,156 @@
         await Promise.all([loadNotes(), loadContacts(), loadFiles(), loadAccessLogs()]);
       }
     });
+    window.openStuvCryptoModal = () => {
+  document.getElementById("stuvCryptoModal").classList.add("open");
+};
+window.closeStuvCryptoModal = () => {
+  document.getElementById("stuvCryptoModal").classList.remove("open");
+};
+
+function makeStuvCode() {
+  const num = Math.floor(10000 + Math.random() * 90000);
+  return `STUV-${num}-WEE`;
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+window.copyGeneratedStuvCode = () => {
+  const code = document.getElementById("generatedCodeText").textContent.trim();
+  if (!code) return;
+  navigator.clipboard?.writeText(code);
+  document.getElementById("encStatus").textContent = `Copied: ${code}`;
+};
+
+window.encryptToStuvCode = async () => {
+  const user = auth.currentUser;
+  const status = document.getElementById("encStatus");
+  const textVal = (document.getElementById("encTextInput").value || "").trim();
+  const fileEl = document.getElementById("encFileInput");
+  const file = fileEl.files && fileEl.files[0];
+
+  if (!user) {
+    status.textContent = "Login required.";
+    return;
+  }
+  if (!textVal && !file) {
+    status.textContent = "Enter text/link or choose a photo/PDF.";
+    return;
+  }
+
+  let fileDataUrl = "";
+  let fileName = "";
+  let fileType = "";
+
+  if (file) {
+    if (file.size > 680 * 1024) {
+      status.textContent = "Keep file under ~680 KB for fast Firestore save.";
+      return;
+    }
+    fileDataUrl = await readFileAsDataUrl(file);
+    fileName = file.name;
+    fileType = file.type || "application/octet-stream";
+  }
+
+  status.textContent = "Encrypting...";
+  let code = makeStuvCode();
+  for (let i = 0; i < 5; i++) {
+    const existsSnap = await getDocs(
+      query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
+    );
+    if (existsSnap.empty) break;
+    code = makeStuvCode();
+  }
+
+  const kind = file
+    ? (fileType.startsWith("image/") ? "image" : "file")
+    : (/^https?:\/\//i.test(textVal) ? "link" : "text");
+
+  await addDoc(collection(db, "users", user.uid, "stuv_items"), {
+    code,
+    kind,
+    text: textVal,
+    fileName,
+    fileType,
+    fileDataUrl,
+    createdAt: serverTimestamp()
+  });
+
+  document.getElementById("encTextInput").value = "";
+  fileEl.value = "";
+  status.textContent = "Code generated!";
+  const box = document.getElementById("generatedCodeBox");
+  box.style.display = "flex";
+  document.getElementById("generatedCodeText").textContent = code;
+  document.getElementById("decCodeInput").value = code;
+};
+
+window.decryptFromStuvCode = async () => {
+  const user = auth.currentUser;
+  const code = (document.getElementById("decCodeInput").value || "").trim().toUpperCase();
+  const status = document.getElementById("decStatus");
+  const out = document.getElementById("decOutputBox");
+  out.innerHTML = "";
+
+  if (!user) {
+    status.textContent = "Login required.";
+    return;
+  }
+  if (!code) {
+    status.textContent = "Paste a STUV-XXXXX-WEE code first.";
+    return;
+  }
+
+  status.textContent = "Decrypting...";
+  const snap = await getDocs(
+    query(collection(db, "users", user.uid, "stuv_items"), where("code", "==", code))
+  );
+  if (snap.empty) {
+    status.textContent = "Code not found.";
+    return;
+  }
+
+  const data = snap.docs[0].data();
+  status.textContent = `Ready (${data.kind.toUpperCase()})`;
+
+  if (data.text) {
+    const safeText = data.text.replace(/</g, "&lt;");
+    const isLink = /^https?:\/\//i.test(data.text.trim());
+    const textBlock = document.createElement("div");
+    textBlock.className = "file-card";
+    textBlock.style.flexDirection = "column";
+    textBlock.style.alignItems = "flex-start";
+    textBlock.innerHTML = isLink
+      ? `<div><strong>Link:</strong> <a href="${safeText}" target="_blank" rel="noopener noreferrer" style="color:#38f8ff;">${safeText}</a></div>`
+      : `<div style="white-space:pre-wrap; word-break:break-word;">${safeText}</div>`;
+    out.appendChild(textBlock);
+  }
+
+  if (data.fileDataUrl) {
+    const mediaBlock = document.createElement("div");
+    mediaBlock.className = "file-card";
+    mediaBlock.style.marginTop = "8px";
+    mediaBlock.style.flexDirection = "column";
+    mediaBlock.style.alignItems = "flex-start";
+    const safeName = (data.fileName || "stuv_download").replace(/</g, "&lt;");
+
+    let html = `<div style="margin-bottom:8px;"><strong>File:</strong> ${safeName}</div>`;
+    if (data.fileType && data.fileType.startsWith("image/")) {
+      html += `<img src="${data.fileDataUrl}" alt="${safeName}" style="max-width:100%; max-height:240px; border-radius:10px; margin-bottom:8px;" />`;
+    }
+    html += `<a class="ghost-btn" href="${data.fileDataUrl}" download="${safeName}" style="text-decoration:none;">Download</a>`;
+    mediaBlock.innerHTML = html;
+    out.appendChild(mediaBlock);
+  }
+};
+
   </script>
 </body>
 </html>
