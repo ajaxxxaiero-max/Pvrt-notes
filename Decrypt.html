@@ -116,13 +116,13 @@
 <body>
   <div class="card">
     <h1>STUV Decrypt Portal</h1>
-    <p class="sub">Enter your STUV-XXXXX-WEE code to view shared content</p>
+    <p class="sub">Enter your STUV-XXXXX-WEE or Stuvie + 5-digit code</p>
 
     <div class="input-group">
       <input
         type="text"
         id="codeInput"
-        placeholder="STUV-03456-WEE"
+        placeholder="STUV-03456-WEE or STUVIE03456"
         autocomplete="off"
       />
       <button type="button" id="decryptBtn">Decrypt</button>
@@ -165,23 +165,48 @@
       return /^https?:\/\//i.test(String(url || "").trim());
     }
 
+    function normalizeStuvCode(rawValue) {
+      const upper = String(rawValue || "").trim().toUpperCase();
+      if (!upper) return "";
+
+      if (/^STUV-\d{5}-WEE$/.test(upper)) {
+        return upper;
+      }
+
+      const digitsMatch = upper.match(/(\d{5})/);
+      if (digitsMatch) {
+        return `STUV-${digitsMatch[1]}-WEE`;
+      }
+
+      return upper;
+    }
+
     async function runDecrypt() {
-      const code = codeInput.value.trim().toUpperCase();
+      const rawInput = codeInput.value.trim().toUpperCase();
+      const code = normalizeStuvCode(rawInput);
       outputBox.innerHTML = "";
 
       if (!code) {
-        statusMsg.textContent = "Please enter a STUV-XXXXX-WEE code.";
+        statusMsg.textContent = "Please enter a STUV-XXXXX-WEE or Stuvie 5-digit code.";
         return;
       }
 
       statusMsg.textContent = "Decrypting...";
 
       try {
-        const q = query(
+        let q = query(
           collection(db, "shared_stuv"),
           where("code", "==", code)
         );
-        const snap = await getDocs(q);
+        let snap = await getDocs(q);
+
+        if (snap.empty && rawInput !== code) {
+          q = query(
+            collection(db, "shared_stuv"),
+            where("code", "==", rawInput)
+          );
+          snap = await getDocs(q);
+        }
 
         if (snap.empty) {
           statusMsg.textContent = "No matching item found for this code.";
