@@ -1060,7 +1060,7 @@
     });
   </script>
 
-  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES + ENCRYPT/DECRYPT + MANUAL & AUTO LOCK ================= -->
+  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES + ENCRYPT/DECRYPT + MANUAL LOCK ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1089,6 +1089,23 @@
     let isVaultLocked = true;
     let manualLoginInProgress = false;
 
+    function showVaultScreen() {
+      isVaultLocked = false;
+      manualLoginInProgress = false;
+      document.getElementById("hackerScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("notesScreen").style.display = "flex";
+    }
+
+    async function loadAllVaultData() {
+      await Promise.allSettled([
+        loadNotes(),
+        loadContacts(),
+        loadFiles(),
+        loadAccessLogs()
+      ]);
+    }
+
     function lockScreenNow() {
       isVaultLocked = true;
       window.resetBiometricFlow?.();
@@ -1103,23 +1120,23 @@
       try {
         await signOut(auth);
       } catch (_) {}
-    });
+    };
 
     window.login = async () => {
       const email = document.getElementById("email").value.trim();
       const pass = document.getElementById("password").value;
       const status = document.getElementById("loginStatus");
+      if (!email || !pass) {
+        status.textContent = "Enter email and password.";
+        return;
+      }
       status.textContent = "Authenticating...";
       manualLoginInProgress = true;
       try {
         await signInWithEmailAndPassword(auth, email, pass);
-        isVaultLocked = false;
-        manualLoginInProgress = false;
         status.textContent = "";
-        document.getElementById("hackerScreen").style.display = "none";
-        document.getElementById("loginScreen").style.display = "none";
-        document.getElementById("notesScreen").style.display = "flex";
-        await Promise.all([loadNotes(), loadContacts(), loadFiles(), loadAccessLogs()]);
+        showVaultScreen();
+        await loadAllVaultData();
       } catch (err) {
         manualLoginInProgress = false;
         status.textContent = "Error: " + err.message;
@@ -1598,12 +1615,11 @@
     });
 
     onAuthStateChanged(auth, async (user) => {
-      if (user && !isVaultLocked && !manualLoginInProgress) {
-        document.getElementById("hackerScreen").style.display = "none";
-        document.getElementById("loginScreen").style.display = "none";
-        document.getElementById("notesScreen").style.display = "flex";
-        await Promise.all([loadNotes(), loadContacts(), loadFiles(), loadAccessLogs()]);
-      } else if (!manualLoginInProgress) {
+      if (manualLoginInProgress) return;
+      if (user && !isVaultLocked) {
+        showVaultScreen();
+        await loadAllVaultData();
+      } else if (!user) {
         lockScreenNow();
       }
     });
