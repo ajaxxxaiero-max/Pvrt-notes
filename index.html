@@ -323,7 +323,9 @@
     .stuv-trigger-wrap {
       margin-top: 6px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
     }
     .stuv-trigger-btn {
       width: 100%;
@@ -344,6 +346,30 @@
       border-color: #38f8ff;
       transform: translateY(-1px);
     }
+
+    /* 3-column single-line row: 20% date + gap + 20% time + 60% message */
+    .inc-row {
+      display: grid;
+      grid-template-columns: 20% 20% 60%;
+      column-gap: 8px;
+      align-items: center;
+      padding: 10px 10px;
+      border-radius: 10px;
+      background: rgba(5, 9, 20, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      cursor: pointer;
+      font-size: 0.82rem;
+      color: #f8fafc;
+    }
+    .inc-row:hover { border-color: #38f8ff; }
+    .inc-cell {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .inc-date { color: #f5d77f; font-weight: 600; }
+    .inc-time { color: #94a3b8; }
+    .inc-msg { color: #e2e8f0; }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 5, 13, 0.82); backdrop-filter: blur(8px);
@@ -606,6 +632,9 @@
         <button type="button" id="openStuvCryptoBtn" class="stuv-trigger-btn">
           Encrypt-Decrypt
         </button>
+        <button type="button" id="openIncomingMsgBtn" class="stuv-trigger-btn">
+          Incoming Message
+        </button>
       </div>
     </div>
   </div>
@@ -733,6 +762,29 @@
         <div id="decStatus" class="status-msg"></div>
         <div id="decOutputBox" style="margin-top: 8px;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= INCOMING MESSAGES LIST MODAL ================= -->
+  <div class="modal-backdrop" id="incomingMsgModal" style="z-index: 96;">
+    <div class="modal-card" style="max-width: 600px;">
+      <div class="modal-head">
+        <h3>Incoming Messages</h3>
+        <button class="ghost-btn" type="button" id="closeIncomingMsgBtn">Close ✕</button>
+      </div>
+      <div id="incomingStatus" class="status-msg" style="margin-top: 0; margin-bottom: 8px;"></div>
+      <div id="incomingRowsList" style="display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- ================= SINGLE MESSAGE DETAIL BOX (MINIMAL TOP-RIGHT DATE/TIME) ================= -->
+  <div class="modal-backdrop" id="incomingDetailModal" style="z-index: 98;">
+    <div class="modal-card" style="max-width: 520px; position: relative;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
+        <div id="detailMetaTopRight" style="margin-left: auto; font-size: 0.72rem; color: #94a3b8; letter-spacing: 0.4px; text-align: right;"></div>
+        <button class="ghost-btn" type="button" id="closeDetailMsgBtn">✕</button>
+      </div>
+      <div id="detailBodyContent" class="file-card" style="flex-direction: column; align-items: flex-start; gap: 10px;"></div>
     </div>
   </div>
 
@@ -1060,7 +1112,7 @@
     });
   </script>
 
-  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES + ENCRYPT/DECRYPT + MANUAL LOCK ================= -->
+  <!-- ================= FIREBASE AUTH + 3-SLOT NOTES + TOP-3/MORE CONTACTS + ACCESS LOG + 300 FILES + ENCRYPT/DECRYPT + INCOMING MESSAGES + MANUAL LOCK ================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1088,6 +1140,14 @@
     let secretCheckinBusy = false;
     let isVaultLocked = true;
     let manualLoginInProgress = false;
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function showVaultScreen() {
       isVaultLocked = false;
@@ -1188,7 +1248,7 @@
         const div = document.createElement("div");
         if (item) {
           div.className = "note-slot";
-          div.innerHTML = `<div><span class="note-idx">#${slotIndex}</span><span>${item.text.replace(/</g, "&lt;")}</span></div>
+          div.innerHTML = `<div><span class="note-idx">#${slotIndex}</span><span>${esc(item.text)}</span></div>
                            <button class="del-btn" onclick="deleteNote('${item.id}')">Del</button>`;
         } else {
           div.className = "note-slot slot-empty";
@@ -1281,7 +1341,7 @@
       allContacts.slice(0, 3).forEach((c) => {
         const div = document.createElement("div");
         div.className = "contact-row";
-        div.innerHTML = `<div><strong>${(c.name || "").replace(/</g, "&lt;")}</strong><div class="file-meta">${(c.phone || "").replace(/</g, "&lt;")}</div></div>
+        div.innerHTML = `<div><strong>${esc(c.name)}</strong><div class="file-meta">${esc(c.phone)}</div></div>
                          <button class="del-btn" onclick="deleteContact('${c.id}')">Del</button>`;
         top3Box.appendChild(div);
       });
@@ -1301,7 +1361,7 @@
       filtered.forEach((c) => {
         const div = document.createElement("div");
         div.className = "contact-row";
-        div.innerHTML = `<div><strong>${(c.name || "").replace(/</g, "&lt;")}</strong><div class="file-meta">${(c.phone || "").replace(/</g, "&lt;")}</div></div>
+        div.innerHTML = `<div><strong>${esc(c.name)}</strong><div class="file-meta">${esc(c.phone)}</div></div>
                          <button class="del-btn" onclick="deleteContact('${c.id}')">Del</button>`;
         list.appendChild(div);
       });
@@ -1394,7 +1454,7 @@
         div.className = "file-card";
         div.innerHTML = `<div>
           <div><strong>${Number(item.lat).toFixed(5)}, ${Number(item.lng).toFixed(5)}</strong> (±${item.accuracyMeters}m)</div>
-          <div class="file-meta">${when} • ${(item.device || "").replace(/</g, "&lt;")}</div>
+          <div class="file-meta">${when} • ${esc(item.device)}</div>
         </div>
         <a class="ghost-btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Map</a>`;
         list.appendChild(div);
@@ -1437,8 +1497,8 @@
       allFiles.forEach((f) => {
         const div = document.createElement("div");
         div.className = "file-card";
-        div.innerHTML = `<div><div><strong>${(f.fileName || "").replace(/</g, "&lt;")}</strong></div>
-                         <div class="file-meta">${(f.fileRef || "Stored entry").replace(/</g, "&lt;")}</div></div>
+        div.innerHTML = `<div><div><strong>${esc(f.fileName)}</strong></div>
+                         <div class="file-meta">${esc(f.fileRef || "Stored entry")}</div></div>
                          <button class="del-btn" onclick="deleteFileEntry('${f.id}')">Del</button>`;
         list.appendChild(div);
       });
@@ -1574,7 +1634,7 @@
         status.textContent = `Ready (${(data.kind || "ITEM").toUpperCase()})`;
 
         if (data.text) {
-          const safeText = data.text.replace(/</g, "&lt;");
+          const safeText = esc(data.text);
           const isLink = /^https?:\/\//i.test(data.text.trim());
           const textBlock = document.createElement("div");
           textBlock.className = "file-card";
@@ -1592,7 +1652,7 @@
           mediaBlock.style.marginTop = "8px";
           mediaBlock.style.flexDirection = "column";
           mediaBlock.style.alignItems = "flex-start";
-          const safeName = (data.fileName || "stuv_download").replace(/</g, "&lt;");
+          const safeName = esc(data.fileName || "stuv_download");
 
           let html = `<div style="margin-bottom:8px;"><strong>File:</strong> ${safeName}</div>`;
           if (data.fileType && data.fileType.startsWith("image/")) {
@@ -1606,6 +1666,87 @@
         status.textContent = "Decrypt error: " + err.message;
       }
     };
+
+    /* ---- INCOMING MESSAGES (FROM DECRYPT STUV-00000-WEE -> vishwa_inbox) ---- */
+    function openIncomingDetail(item) {
+      const dt = item.createdAt?.toDate ? item.createdAt.toDate() : null;
+      const dateLabel = item.dateStr || (dt ? dt.toLocaleDateString() : "");
+      const timeLabel = item.timeStr || (dt ? dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
+
+      document.getElementById("detailMetaTopRight").textContent = `${dateLabel} • ${timeLabel}`;
+      const body = document.getElementById("detailBodyContent");
+      body.innerHTML = "";
+
+      if (item.text) {
+        const trimmed = item.text.trim();
+        const isUrl = /^https?:\/\//i.test(trimmed);
+        const div = document.createElement("div");
+        div.style.whiteSpace = "pre-wrap";
+        div.style.wordBreak = "break-word";
+        div.innerHTML = isUrl
+          ? `<a href="${esc(trimmed)}" target="_blank" rel="noopener noreferrer" style="color:#38f8ff;">${esc(trimmed)}</a>`
+          : esc(item.text);
+        body.appendChild(div);
+      }
+
+      if (item.fileDataUrl && /^data:[\w/+.-]+;base64,/i.test(item.fileDataUrl)) {
+        const safeName = esc(item.fileName || "attachment");
+        const wrap = document.createElement("div");
+        let html = `<div class="file-meta" style="margin-bottom:6px;">${safeName}</div>`;
+        if (item.fileType && item.fileType.startsWith("image/")) {
+          html += `<img src="${item.fileDataUrl}" alt="${safeName}" style="max-width:100%; max-height:240px; border-radius:8px; display:block; margin-bottom:8px;" />`;
+        }
+        html += `<a class="ghost-btn" href="${item.fileDataUrl}" download="${safeName}" style="text-decoration:none; display:inline-block;">Download</a>`;
+        wrap.innerHTML = html;
+        body.appendChild(wrap);
+      }
+
+      document.getElementById("incomingDetailModal").classList.add("open");
+    }
+
+    async function loadIncomingMessages() {
+      const list = document.getElementById("incomingRowsList");
+      const status = document.getElementById("incomingStatus");
+      list.innerHTML = "";
+      status.textContent = "Loading...";
+
+      try {
+        const q = query(collection(db, "vishwa_inbox"), orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+        status.textContent = snap.empty ? "No incoming messages yet." : "";
+
+        snap.forEach((docSnap) => {
+          const item = docSnap.data();
+          const dt = item.createdAt?.toDate ? item.createdAt.toDate() : null;
+          const dateVal = item.dateStr || (dt ? dt.toLocaleDateString() : "--");
+          const timeVal = item.timeStr || (dt ? dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--");
+          const preview = item.text || (item.fileName ? `[${item.fileName}]` : "Attachment");
+
+          const row = document.createElement("div");
+          row.className = "inc-row";
+          row.innerHTML = `
+            <span class="inc-cell inc-date">${esc(dateVal)}</span>
+            <span class="inc-cell inc-time">${esc(timeVal)}</span>
+            <span class="inc-cell inc-msg">${esc(preview)}</span>
+          `;
+          row.addEventListener("click", () => openIncomingDetail(item));
+          list.appendChild(row);
+        });
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      }
+    }
+
+    document.getElementById("openIncomingMsgBtn").addEventListener("click", async () => {
+      document.getElementById("incomingMsgModal").classList.add("open");
+      await loadIncomingMessages();
+    });
+    document.getElementById("closeIncomingMsgBtn").addEventListener("click", () => {
+      document.getElementById("incomingMsgModal").classList.remove("open");
+    });
+    document.getElementById("closeDetailMsgBtn").addEventListener("click", () => {
+      document.getElementById("incomingDetailModal").classList.remove("open");
+    });
 
     document.getElementById("runEncryptBtn").addEventListener("click", () => window.encryptToStuvCode());
     document.getElementById("copyStuvCodeBtn").addEventListener("click", () => window.copyGeneratedStuvCode());
