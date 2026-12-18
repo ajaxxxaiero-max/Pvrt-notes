@@ -184,7 +184,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBv2P6Cj-CDHYBCbRPktHKUjsj706W31Zs",
@@ -240,27 +240,49 @@
       return upper;
     }
 
-    function renderLmsSnapshot() {
-      const raw = localStorage.getItem(LMS_SNAPSHOT_KEY);
-      if (!raw) {
-        statusMsg.textContent = "No LMS snapshot found yet. Open LMS in this browser once.";
-        return;
+    function formatSnapshotTimestamp(snap) {
+      if (snap?.updatedAt?.toDate) {
+        return snap.updatedAt.toDate().toLocaleString();
       }
+      const isoOrRaw = snap?.updatedAtIso || snap?.updatedAt;
+      if (isoOrRaw) {
+        const parsed = new Date(isoOrRaw);
+        if (!Number.isNaN(parsed.getTime())) return parsed.toLocaleString();
+      }
+      return "Latest";
+    }
 
-      let snap;
+    async function renderLmsSnapshot() {
+      statusMsg.textContent = "Loading LMS snapshot...";
+      let snap = null;
+
       try {
-        snap = JSON.parse(raw);
-      } catch {
-        statusMsg.textContent = "LMS snapshot is unreadable.";
+        const snapDoc = await getDoc(doc(db, "shared_stuv", LMS_CODE));
+        if (snapDoc.exists()) {
+          snap = snapDoc.data();
+        }
+      } catch (_) {}
+
+      if (!snap) {
+        const raw = localStorage.getItem(LMS_SNAPSHOT_KEY);
+        if (raw) {
+          try {
+            snap = JSON.parse(raw);
+          } catch {
+            statusMsg.textContent = "LMS snapshot is unreadable.";
+            return;
+          }
+        }
+      }
+
+      if (!snap || !Array.isArray(snap.rows)) {
+        statusMsg.textContent = "No LMS snapshot found yet. Open LMS once to sync.";
         return;
       }
 
-      const rows = Array.isArray(snap.rows) ? snap.rows : [];
-      const updatedLabel = snap.updatedAt
-        ? new Date(snap.updatedAt).toLocaleString()
-        : "Latest";
+      const updatedLabel = formatSnapshotTimestamp(snap);
 
-      const trHtml = rows.map((r) => `
+      const trHtml = snap.rows.map((r) => `
         <tr>
           <td>${escapeHtml(r.date || "-")}</td>
           <td>${escapeHtml(r.subject || "-")}</td>
@@ -383,7 +405,7 @@
       }
 
       if (code === LMS_CODE) {
-        renderLmsSnapshot();
+        await renderLmsSnapshot();
         return;
       }
 
