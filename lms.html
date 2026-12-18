@@ -12,13 +12,7 @@
       color: #f8fafc;
       padding: 18px;
     }
-    .wrap {
-      max-width: 1020px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .card {
       background: linear-gradient(165deg, rgba(16, 22, 38, 0.96), rgba(7, 11, 22, 0.98));
       border: 1px solid rgba(212, 175, 55, 0.42);
@@ -26,114 +20,57 @@
       padding: 18px;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
     }
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
+    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     h1 { font-size: 1.25rem; color: #f5d77f; }
     .sub { font-size: 0.82rem; color: #94a3b8; margin-top: 3px; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="text"], input[type="date"] {
-      padding: 9px 12px;
-      border-radius: 10px;
+      padding: 9px 12px; border-radius: 10px;
       border: 1px solid rgba(212, 175, 55, 0.35);
-      background: rgba(3, 6, 14, 0.92);
-      color: #f8fafc;
-      font-size: 0.88rem;
-      outline: none;
+      background: rgba(3, 6, 14, 0.92); color: #f8fafc; font-size: 0.88rem; outline: none;
     }
     button {
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 9px 14px; border-radius: 10px;
       border: 1px solid rgba(212, 175, 55, 0.45);
       background: linear-gradient(135deg, #d4af37, #f5d77f);
-      color: #090d16;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
+      color: #090d16; font-weight: 700; font-size: 0.85rem; cursor: pointer;
     }
-    button.ghost {
-      background: rgba(212, 175, 55, 0.1);
-      color: #f5d77f;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .kpi {
-      background: rgba(5, 9, 20, 0.9);
-      border: 1px solid rgba(56, 248, 255, 0.25);
-      border-radius: 12px;
-      padding: 12px;
-    }
+    button.ghost { background: rgba(212, 175, 55, 0.1); color: #f5d77f; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi { background: rgba(5, 9, 20, 0.9); border: 1px solid rgba(56, 248, 255, 0.25); border-radius: 12px; padding: 12px; }
     .kpi .label { font-size: 0.74rem; color: #94a3b8; text-transform: uppercase; }
     .kpi .val { font-size: 1.25rem; font-weight: 700; color: #38f8ff; margin-top: 4px; }
     .table-wrap { overflow-x: auto; margin-top: 10px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    th, td {
-      padding: 11px 10px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
-      text-align: left;
-      white-space: nowrap;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid rgba(212, 175, 55, 0.18); text-align: left; white-space: nowrap; }
     th { color: #f5d77f; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
     .pct-ok { color: #4ade80; font-weight: 700; }
     .pct-warn { color: #facc15; font-weight: 700; }
     .pct-low { color: #f87171; font-weight: 700; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 14px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; }
     .nemo-log {
-      height: 240px;
-      overflow-y: auto;
-      background: rgba(3, 6, 14, 0.92);
-      border: 1px solid rgba(56, 248, 255, 0.25);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.85rem;
+      height: 250px; overflow-y: auto; background: rgba(3, 6, 14, 0.92);
+      border: 1px solid rgba(56, 248, 255, 0.25); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem;
     }
     .msg-user { align-self: flex-end; background: rgba(212, 175, 55, 0.18); border: 1px solid rgba(212, 175, 55, 0.4); padding: 8px 12px; border-radius: 12px; max-width: 85%; }
-    .msg-nemo { align-self: flex-start; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 248, 255, 0.35); padding: 8px 12px; border-radius: 12px; max-width: 90%; white-space: pre-line; }
+    .msg-nemo { align-self: flex-start; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 248, 255, 0.35); padding: 8px 12px; border-radius: 12px; max-width: 92%; white-space: pre-line; }
+    .confirm-bar {
+      display: none; gap: 8px; align-items: center; flex-wrap: wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.45); font-size: 0.84rem;
+    }
+    .confirm-bar.open { display: flex; }
     .nemo-form { display: flex; gap: 8px; margin-top: 10px; }
     .nemo-form input { flex: 1; }
     .period-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .period-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(5, 9, 20, 0.9);
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; border-radius: 10px; background: rgba(5, 9, 20, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.2); font-size: 0.84rem;
     }
-    .history-list {
-      max-height: 180px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
-    @media (max-width: 780px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+    .history-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 0.8rem; color: #cbd5e1; }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -142,20 +79,14 @@
       <div class="top-bar">
         <div>
           <h1>LMS Attendance // NEMO Engine</h1>
-          <div class="sub">2:00–6:30 PM • Break 4:30–5:00 PM (3 before, 2 after) • EVS on Day Order 5 (AJ slot)</div>
+          <div class="sub">Auto-Present Mon–Fri (DO 1–6) • End slots: 14:45, 15:30, 16:30, 17:45, 18:30 • Cloud sync: <span id="cloudStatus">INIT</span></div>
         </div>
         <div class="controls">
-          <label style="font-size:0.8rem;color:#94a3b8;">Date:
-            <input type="date" id="activeDate" />
-          </label>
+          <label style="font-size:0.8rem;color:#94a3b8;">Date: <input type="date" id="activeDate" /></label>
           <label style="font-size:0.8rem;color:#94a3b8;">Day Order:
             <select id="dayOrderSelect">
-              <option value="1">DO 1</option>
-              <option value="2">DO 2</option>
-              <option value="3">DO 3</option>
-              <option value="4">DO 4</option>
-              <option value="5">DO 5</option>
-              <option value="6">DO 6</option>
+              <option value="1">DO 1</option><option value="2">DO 2</option><option value="3">DO 3</option>
+              <option value="4">DO 4</option><option value="5">DO 5</option><option value="6">DO 6</option>
             </select>
           </label>
           <button class="ghost" type="button" id="undoBtn">Undo</button>
@@ -174,21 +105,12 @@
     <div class="card">
       <div class="top-bar">
         <h2 style="font-size:1rem;color:#f5d77f;">Subject Attendance (Date First)</h2>
-        <span class="sub" id="syncNote">Dates update only when a period is completed/logged.</span>
+        <span class="sub">Auto-logged as periods end; edit via confirmation only.</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Subject</th>
-              <th>Code</th>
-              <th>Entered</th>
-              <th>Exempt</th>
-              <th>Attended</th>
-              <th>Absent</th>
-              <th>%</th>
-            </tr>
+            <tr><th>Date</th><th>Subject</th><th>Code</th><th>Entered</th><th>Exempt</th><th>Attended</th><th>Absent</th><th>%</th></tr>
           </thead>
           <tbody id="attTableBody"></tbody>
         </table>
@@ -197,17 +119,22 @@
 
     <div class="grid-2">
       <div class="card">
-        <h2 style="font-size:1rem;color:#f5d77f;">NEMO — Attendance & Leave Assistant</h2>
-        <div class="sub">Try: "today absent", "complete period 1", "saturday college", "leave 2026-12-22", "day order 2", "clear sim"</div>
+        <h2 style="font-size:1rem;color:#f5d77f;">NEMO — Freestyle Attendance Assistant</h2>
+        <div class="sub">Try: "yesterday i absent", "today absent", "sat clg", "govt leave", "if absent kl", "clear sim"</div>
         <div class="nemo-log" id="nemoLog"></div>
+        <div class="confirm-bar" id="confirmBar">
+          <span id="confirmText" style="flex:1;color:#fef08a;"></span>
+          <button type="button" id="confirmYesBtn">Confirm</button>
+          <button class="ghost" type="button" id="confirmNoBtn">Cancel</button>
+        </div>
         <form class="nemo-form" id="nemoForm">
-          <input type="text" id="nemoInput" placeholder="Tell NEMO about absent, leave, sat/sun college, or day order..." autocomplete="off" />
+          <input type="text" id="nemoInput" placeholder="Freestyle Tanglish/English: yesterday absent, govt leave, if absent..." autocomplete="off" />
           <button type="submit">Ask NEMO</button>
         </form>
       </div>
 
       <div class="card">
-        <h2 style="font-size:1rem;color:#f5d77f;">Today's 5 Periods</h2>
+        <h2 style="font-size:1rem;color:#f5d77f;">Today's 5 Periods (Confirm Required)</h2>
         <div class="period-list" id="periodList"></div>
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="markAllPresentBtn">All Present</button>
@@ -220,10 +147,25 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBv2P6Cj-CDHYBCbRPktHKUjsj706W31Zs",
+      authDomain: "stuv-wee.firebaseapp.com",
+      projectId: "stuv-wee",
+      storageBucket: "stuv-wee.firebasestorage.app",
+      messagingSenderId: "328382083928",
+      appId: "1:328382083928:web:ee262e6a14fbb6e4a36b2d"
+    };
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+
     const STORAGE_KEY = "stuv_lms_nemo_v1";
     const DECRYPT_SNAPSHOT_KEY = "stuv_lms_decrypt_snapshot_v1";
     const LMS_SECRET_CODE = "STUV-LMS-WEE";
+    const BASELINE_DATE = "2026-12-18"; // Friday DO 1
 
     const TIMETABLE = {
       1: ["SK", "SS", "KL", "AJ", "AR"],
@@ -235,15 +177,15 @@
     };
 
     const PERIOD_SLOTS = [
-      { p: 1, time: "2:00–2:45", part: "Before break" },
-      { p: 2, time: "2:45–3:30", part: "Before break" },
-      { p: 3, time: "3:30–4:30", part: "Before break" },
-      { p: 4, time: "5:00–5:45", part: "After break" },
-      { p: 5, time: "5:45–6:30", part: "After break" }
+      { p: 1, time: "2:00–2:45", endMinutes: 14 * 60 + 45 },
+      { p: 2, time: "2:45–3:30", endMinutes: 15 * 60 + 30 },
+      { p: 3, time: "3:30–4:30", endMinutes: 16 * 60 + 30 },
+      { p: 4, time: "5:00–5:45", endMinutes: 17 * 60 + 45 },
+      { p: 5, time: "5:45–6:30", endMinutes: 18 * 60 + 30 }
     ];
 
     const INITIAL_STATE = {
-      activeDate: "2026-12-18",
+      activeDate: BASELINE_DATE,
       dayOrder: 1,
       subjects: {
         KL:  { name: "Business Statistics", code: "KL", entered: 18, exempt: 1, attended: 16, absent: 1, lastDate: "-" },
@@ -254,12 +196,16 @@
         AR:  { name: "Research Methodology", code: "AR", entered: 15, exempt: 1, attended: 13, absent: 1, lastDate: "-" },
         SS:  { name: "Softskills IV", code: "SS", entered: 6, exempt: 1, attended: 5, absent: 0, lastDate: "-" }
       },
+      autoLoggedSlots: {}, // { "2026-12-18_1": true }
+      holidays: [],       // ["2026-12-25"]
+      extraCollegeDays: {}, // { "2026-12-19": 2 }
       simulatedLeaves: [],
       history: [],
       undoStack: []
     };
 
     let state = loadState();
+    let pendingAction = null;
 
     function loadState() {
       try {
@@ -271,11 +217,37 @@
       }
     }
 
+    function parseIsoDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toIsoDate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDayOrderForDate(iso) {
+      if (state.extraCollegeDays[iso]) return Number(state.extraCollegeDays[iso]);
+      const dt = parseIsoDate(iso);
+      const dow = dt.getDay(); // 0 Sun, 1 Mon..5 Fri, 6 Sat
+      if (dow === 0 || dow === 6) return null;
+      const base = parseIsoDate(BASELINE_DATE);
+      let diffDays = 0;
+      const cur = new Date(base);
+      while (toIsoDate(cur) < iso) {
+        cur.setDate(cur.getDate() + 1);
+        const g = cur.getDay();
+        if (g >= 1 && g <= 5) diffDays += 1;
+      }
+      return ((diffDays % 6) + 6) % 6 + 1;
+    }
+
     function resolveSubjectForSlot(dayOrder, periodIndex) {
       const code = TIMETABLE[dayOrder][periodIndex];
-      if (Number(dayOrder) === 5 && code === "AJ" && periodIndex === 0) {
-        return "EVS";
-      }
+      if (Number(dayOrder) === 5 && code === "AJ" && periodIndex === 0) return "EVS";
       return code;
     }
 
@@ -287,9 +259,7 @@
 
     function computeSimulatedTotals() {
       const clone = {};
-      for (const [k, v] of Object.entries(state.subjects)) {
-        clone[k] = { ...v };
-      }
+      for (const [k, v] of Object.entries(state.subjects)) clone[k] = { ...v };
       for (const lv of state.simulatedLeaves) {
         const doNum = Number(lv.dayOrder) || state.dayOrder;
         for (let i = 0; i < 5; i++) {
@@ -301,32 +271,34 @@
       return clone;
     }
 
-    function syncDecryptSnapshot() {
+    async function syncDecryptSnapshot() {
       const simMap = computeSimulatedTotals();
       const rows = ["KL", "AJ", "EVS", "SK", "HN", "AR", "SS"].map((code) => {
         const s = simMap[code];
         const eff = Math.max(0, s.entered - s.exempt);
         const pct = eff ? ((s.attended / eff) * 100).toFixed(2) : "100.00";
-        return {
-          date: s.lastDate || "-",
-          subject: s.name,
-          total: s.entered,
-          attended: s.attended,
-          absent: s.absent,
-          pct: `${pct}%`
-        };
+        return { date: s.lastDate || "-", subject: s.name, total: s.entered, attended: s.attended, absent: s.absent, pct: `${pct}%` };
       });
 
-      localStorage.setItem(
-        DECRYPT_SNAPSHOT_KEY,
-        JSON.stringify({
-          code: LMS_SECRET_CODE,
-          updatedAt: new Date().toISOString(),
-          dayOrder: state.dayOrder,
-          activeDate: state.activeDate,
-          rows
-        })
-      );
+      const payload = {
+        code: LMS_SECRET_CODE,
+        kind: "lms_readonly",
+        updatedAtIso: new Date().toISOString(),
+        dayOrder: state.dayOrder,
+        activeDate: state.activeDate,
+        rows
+      };
+      localStorage.setItem(DECRYPT_SNAPSHOT_KEY, JSON.stringify(payload));
+
+      try {
+        await setDoc(doc(db, "shared_stuv", LMS_SECRET_CODE), {
+          ...payload,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        document.getElementById("cloudStatus").textContent = "SYNCED";
+      } catch {
+        document.getElementById("cloudStatus").textContent = "LOCAL";
+      }
     }
 
     function saveState() {
@@ -335,19 +307,22 @@
     }
 
     function pushUndo() {
-      const snap = JSON.stringify({
+      state.undoStack.push(JSON.stringify({
+        activeDate: state.activeDate,
         dayOrder: state.dayOrder,
         subjects: state.subjects,
+        autoLoggedSlots: state.autoLoggedSlots,
+        holidays: state.holidays,
+        extraCollegeDays: state.extraCollegeDays,
         simulatedLeaves: state.simulatedLeaves,
         history: state.history
-      });
-      state.undoStack.push(snap);
-      if (state.undoStack.length > 25) state.undoStack.shift();
+      }));
+      if (state.undoStack.length > 30) state.undoStack.shift();
     }
 
-    function logHistory(text) {
-      state.history.unshift(`${state.activeDate} (DO ${state.dayOrder}) — ${text}`);
-      if (state.history.length > 40) state.history.pop();
+    function logHistory(dt, doNum, text) {
+      state.history.unshift(`${dt} (DO ${doNum}) — ${text}`);
+      if (state.history.length > 50) state.history.pop();
     }
 
     function addNemoMessage(sender, text) {
@@ -359,53 +334,164 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    function applyPeriodOutcome(periodNum, isPresent, customDate = null) {
-      pushUndo();
-      const dt = customDate || state.activeDate;
-      const code = resolveSubjectForSlot(state.dayOrder, periodNum - 1);
-      const sub = state.subjects[code];
-      sub.entered += 1;
-      if (isPresent) sub.attended += 1;
-      else sub.absent += 1;
-      sub.lastDate = dt;
-      logHistory(`P${periodNum} ${code}: ${isPresent ? "Present" : "Absent"}`);
-      saveState();
-      render();
-      return `${sub.name} (${code}) P${periodNum} marked ${isPresent ? "Present" : "Absent"} on ${dt}. New %: ${calcPct(sub).toFixed(2)}%`;
-    }
+    function runAutoPresentCatchup() {
+      const now = new Date();
+      const todayIso = toIsoDate(now);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      let changed = false;
 
-    function applyDayOutcome(isPresent) {
-      pushUndo();
-      const dt = state.activeDate;
-      for (let p = 1; p <= 5; p++) {
-        const code = resolveSubjectForSlot(state.dayOrder, p - 1);
-        const sub = state.subjects[code];
-        sub.entered += 1;
-        if (isPresent) sub.attended += 1;
-        else sub.absent += 1;
-        sub.lastDate = dt;
+      const cur = parseIsoDate(BASELINE_DATE);
+      while (toIsoDate(cur) <= todayIso) {
+        const iso = toIsoDate(cur);
+        if (!state.holidays.includes(iso)) {
+          const doNum = getDayOrderForDate(iso);
+          if (doNum) {
+            for (const slot of PERIOD_SLOTS) {
+              const isPast = iso < todayIso || (iso === todayIso && nowMinutes >= slot.endMinutes);
+              const key = `${iso}_${slot.p}`;
+              if (isPast && !state.autoLoggedSlots[key]) {
+                const code = resolveSubjectForSlot(doNum, slot.p - 1);
+                const sub = state.subjects[code];
+                sub.entered += 1;
+                sub.attended += 1;
+                sub.lastDate = iso;
+                state.autoLoggedSlots[key] = true;
+                logHistory(iso, doNum, `Auto P${slot.p} ${code}: Present`);
+                changed = true;
+              }
+            }
+          }
+        }
+        cur.setDate(cur.getDate() + 1);
       }
-      logHistory(`Full Day Order ${state.dayOrder}: ${isPresent ? "All Present" : "All Absent"}`);
-      saveState();
-      render();
-      return `Day Order ${state.dayOrder} (${dt}) updated: ${isPresent ? "All 5 periods Present" : "All 5 periods Absent"}.`;
+
+      const todayDO = getDayOrderForDate(todayIso);
+      state.activeDate = todayIso;
+      if (todayDO) state.dayOrder = todayDO;
+
+      if (changed) saveState();
+      else syncDecryptSnapshot();
     }
 
-    function handleNemoCommand(raw) {
+    function requestConfirm(label, fn) {
+      pendingAction = { label, fn };
+      document.getElementById("confirmText").textContent = `Double check: ${label}`;
+      document.getElementById("confirmBar").classList.add("open");
+    }
+
+    document.getElementById("confirmYesBtn").addEventListener("click", () => {
+      if (!pendingAction) return;
+      const msg = pendingAction.fn();
+      pendingAction = null;
+      document.getElementById("confirmBar").classList.remove("open");
+      addNemoMessage("nemo", msg);
+      render();
+    });
+
+    document.getElementById("confirmNoBtn").addEventListener("click", () => {
+      pendingAction = null;
+      document.getElementById("confirmBar").classList.remove("open");
+      addNemoMessage("nemo", "Cancelled — no changes made.");
+    });
+
+    function applyPeriodChange(iso, doNum, periodNum, status) {
+      pushUndo();
+      const code = resolveSubjectForSlot(doNum, periodNum - 1);
+      const sub = state.subjects[code];
+      const key = `${iso}_${periodNum}`;
+      const wasAutoPresent = !!state.autoLoggedSlots[key];
+
+      if (status === "absent") {
+        if (wasAutoPresent) {
+          sub.attended = Math.max(0, sub.attended - 1);
+          sub.absent += 1;
+        } else {
+          sub.entered += 1;
+          sub.absent += 1;
+        }
+      } else {
+        sub.entered += 1;
+        sub.attended += 1;
+      }
+      state.autoLoggedSlots[key] = true;
+      sub.lastDate = iso;
+      logHistory(iso, doNum, `P${periodNum} ${code}: ${status.toUpperCase()}`);
+      saveState();
+      return `Updated ${iso} P${periodNum} (${code}) -> ${status.toUpperCase()}. New %: ${calcPct(sub).toFixed(2)}%`;
+    }
+
+    function applyDayChange(iso, doNum, status) {
+      pushUndo();
+      for (let p = 1; p <= 5; p++) {
+        const code = resolveSubjectForSlot(doNum, p - 1);
+        const sub = state.subjects[code];
+        const key = `${iso}_${p}`;
+        const wasAutoPresent = !!state.autoLoggedSlots[key];
+        if (status === "absent") {
+          if (wasAutoPresent) { sub.attended = Math.max(0, sub.attended - 1); sub.absent += 1; }
+          else { sub.entered += 1; sub.absent += 1; }
+        } else {
+          sub.entered += 1;
+          sub.attended += 1;
+        }
+        state.autoLoggedSlots[key] = true;
+        sub.lastDate = iso;
+      }
+      logHistory(iso, doNum, `Full day -> ${status.toUpperCase()}`);
+      saveState();
+      return `Updated ${iso} (DO ${doNum}) -> All 5 periods ${status.toUpperCase()}.`;
+    }
+
+    function handleNemoFreestyle(raw) {
       const q = raw.trim().toLowerCase();
       if (!q) return;
       addNemoMessage("user", raw);
 
       const dateMatch = q.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
-      const doMatch = q.match(/\b(?:day\s*order|do)\s*([1-6])\b/);
+      let targetIso = dateMatch ? dateMatch[1] : toIsoDate(new Date());
+      if (q.includes("yesterday") || q.includes("nethu") || q.includes("netru")) {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        targetIso = toIsoDate(d);
+      }
+
+      const targetDO = getDayOrderForDate(targetIso) || state.dayOrder;
       const pMatch = q.match(/\b(?:period|p)\s*([1-5])\b/);
 
-      if (doMatch) {
-        pushUndo();
-        state.dayOrder = Number(doMatch[1]);
-        saveState();
-        render();
-        addNemoMessage("nemo", `Day Order set to ${state.dayOrder}.`);
+      // Hypothetical / future % check
+      if (q.includes("if absent") || q.includes("future") || (q.includes("percent") && q.includes("absent"))) {
+        const codeMatch = q.match(/\b(kl|aj|evs|sk|hn|ar|ss)\b/);
+        const simMap = computeSimulatedTotals();
+        if (codeMatch) {
+          const code = codeMatch[1].toUpperCase();
+          const s = { ...simMap[code], entered: simMap[code].entered + 1, absent: simMap[code].absent + 1 };
+          addNemoMessage("nemo", `If absent in ${code} (${s.name}): ${calcPct(s).toFixed(2)}% (currently ${calcPct(simMap[code]).toFixed(2)}%).`);
+          return;
+        }
+        const lowest = Object.values(simMap).sort((a, b) => calcPct(a) - calcPct(b))[0];
+        addNemoMessage("nemo", `Lowest right now: ${lowest.code} at ${calcPct(lowest).toFixed(2)}%. Say "if absent kl" for a specific subject.`);
+        return;
+      }
+
+      if (q.includes("govt") || q.includes("holiday") || q.includes("leave vitta")) {
+        requestConfirm(`Mark ${targetIso} as Govt Holiday (no attendance penalty)`, () => {
+          pushUndo();
+          if (!state.holidays.includes(targetIso)) state.holidays.push(targetIso);
+          saveState();
+          return `Recorded ${targetIso} as Govt/College Holiday.`;
+        });
+        return;
+      }
+
+      if ((q.includes("sat") || q.includes("saturday")) && (q.includes("clg") || q.includes("college"))) {
+        const doMatch = q.match(/\b(?:do|order)\s*([1-6])\b/);
+        const doNum = doMatch ? Number(doMatch[1]) : state.dayOrder;
+        requestConfirm(`Enable Saturday college on ${targetIso} using DO ${doNum}`, () => {
+          pushUndo();
+          state.extraCollegeDays[targetIso] = doNum;
+          saveState();
+          return `Saturday college set to DO ${doNum} on ${targetIso}.`;
+        });
         return;
       }
 
@@ -414,57 +500,40 @@
         state.simulatedLeaves = [];
         saveState();
         render();
-        addNemoMessage("nemo", "Cleared all simulated future leaves.");
+        addNemoMessage("nemo", "Cleared SIM leaves.");
         return;
       }
 
-      if (q.includes("undo")) {
-        document.getElementById("undoBtn").click();
-        return;
-      }
-
-      if (q.includes("saturday") || q.includes("sunday")) {
-        const dayName = q.includes("saturday") ? "Saturday" : "Sunday";
-        if (q.includes("leave") || q.includes("holiday") || q.includes("off")) {
-          addNemoMessage("nemo", `${dayName} noted as holiday — no periods added.`);
-        } else {
-          addNemoMessage("nemo", `${dayName} college active on Day Order ${state.dayOrder}. Use "all present" or "today absent" after classes.`);
-        }
-        return;
-      }
-
-      if (q.includes("leave") && dateMatch) {
-        const simDO = state.dayOrder;
+      if (q.includes("leave") && dateMatch && !q.includes("yesterday") && !q.includes("today")) {
+        const simDO = getDayOrderForDate(dateMatch[1]) || state.dayOrder;
         state.simulatedLeaves.push({ date: dateMatch[1], dayOrder: simDO });
         saveState();
         render();
-        addNemoMessage("nemo", `Simulated future leave on ${dateMatch[1]} (using DO ${simDO}, 5 periods). Table now shows projected %; say "clear sim" to remove.`);
-        return;
-      }
-
-      if (pMatch) {
-        const pNum = Number(pMatch[1]);
-        const isPresent = q.includes("present") || q.includes("attend") || q.includes("complete");
-        addNemoMessage("nemo", applyPeriodOutcome(pNum, isPresent, dateMatch?.[1]));
+        addNemoMessage("nemo", `SIM added for ${dateMatch[1]} (DO ${simDO}). Say "clear sim" to remove.`);
         return;
       }
 
       if (q.includes("absent") || q.includes("leave") || q.includes("bunk")) {
-        addNemoMessage("nemo", applyDayOutcome(false));
+        if (pMatch) {
+          const pNum = Number(pMatch[1]);
+          requestConfirm(`Mark ${targetIso} P${pNum} as ABSENT`, () => applyPeriodChange(targetIso, targetDO, pNum, "absent"));
+        } else {
+          requestConfirm(`Mark ${targetIso} (DO ${targetDO}) as ABSENT`, () => applyDayChange(targetIso, targetDO, "absent"));
+        }
         return;
       }
 
-      if (q.includes("present") || q.includes("attended")) {
-        addNemoMessage("nemo", applyDayOutcome(true));
+      if (q.includes("present")) {
+        if (pMatch) {
+          const pNum = Number(pMatch[1]);
+          requestConfirm(`Mark ${targetIso} P${pNum} as PRESENT`, () => applyPeriodChange(targetIso, targetDO, pNum, "present"));
+        } else {
+          requestConfirm(`Mark ${targetIso} (DO ${targetDO}) as ALL PRESENT`, () => applyDayChange(targetIso, targetDO, "present"));
+        }
         return;
       }
 
-      const simMap = computeSimulatedTotals();
-      const lowest = Object.values(simMap).sort((a, b) => calcPct(a) - calcPct(b))[0];
-      addNemoMessage(
-        "nemo",
-        `Lowest subject right now: ${lowest.name} (${lowest.code}) at ${calcPct(lowest).toFixed(2)}%.\nCommands: "today absent", "all present", "complete period 1", "leave 2026-12-22", "day order 2", "clear sim".`
-      );
+      addNemoMessage("nemo", "NEMO ready. Try: 'yesterday i absent', 'today absent', 'sat clg do 2', 'govt leave', 'if absent sk', or 'clear sim'.");
     }
 
     function render() {
@@ -474,130 +543,75 @@
       const simMap = computeSimulatedTotals();
       const tbody = document.getElementById("attTableBody");
       tbody.innerHTML = "";
-
       let sumAtt = 0, sumEff = 0, sumAbs = 0;
 
       for (const code of ["KL", "AJ", "EVS", "SK", "HN", "AR", "SS"]) {
         const s = simMap[code];
         const eff = Math.max(0, s.entered - s.exempt);
         const pct = calcPct(s);
-        sumAtt += s.attended;
-        sumEff += eff;
-        sumAbs += s.absent;
-
+        sumAtt += s.attended; sumEff += eff; sumAbs += s.absent;
         const cls = pct >= 85 ? "pct-ok" : pct >= 75 ? "pct-warn" : "pct-low";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${s.lastDate}</td>
-          <td>${s.name}</td>
-          <td>${s.code}</td>
-          <td>${s.entered}</td>
-          <td>${s.exempt}</td>
-          <td>${s.attended}</td>
-          <td>${s.absent}</td>
-          <td class="${cls}">${pct.toFixed(2)}%</td>
-        `;
-        tbody.appendChild(tr);
+        tbody.innerHTML += `<tr><td>${s.lastDate}</td><td>${s.name}</td><td>${s.code}</td><td>${s.entered}</td><td>${s.exempt}</td><td>${s.attended}</td><td>${s.absent}</td><td class="${cls}">${pct.toFixed(2)}%</td></tr>`;
       }
 
       const overall = sumEff ? (sumAtt / sumEff) * 100 : 100;
       document.getElementById("overallPct").textContent = overall.toFixed(2) + "%";
       document.getElementById("overallCounts").textContent = `${sumAtt} / ${sumEff}`;
       document.getElementById("overallAbsent").textContent = String(sumAbs);
-
-      const simBadge = document.getElementById("simBadge");
-      if (state.simulatedLeaves.length > 0) {
-        simBadge.textContent = `SIM (${state.simulatedLeaves.length})`;
-        simBadge.style.color = "#facc15";
-      } else {
-        simBadge.textContent = "LIVE";
-        simBadge.style.color = "#38f8ff";
-      }
+      document.getElementById("simBadge").textContent = state.simulatedLeaves.length ? `SIM (${state.simulatedLeaves.length})` : "LIVE";
 
       const pList = document.getElementById("periodList");
       pList.innerHTML = "";
       for (const slot of PERIOD_SLOTS) {
         const code = resolveSubjectForSlot(state.dayOrder, slot.p - 1);
-        const sub = state.subjects[code];
         const row = document.createElement("div");
         row.className = "period-row";
-        row.innerHTML = `
-          <div><strong>P${slot.p}</strong> (${slot.time}) — <span style="color:#f5d77f;">${sub.code}</span></div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" onclick="applyPeriodOutcome(${slot.p}, true); render();">P</button>
-            <button class="ghost" type="button" onclick="applyPeriodOutcome(${slot.p}, false); render();">A</button>
-          </div>
-        `;
+        row.innerHTML = `<div><strong>P${slot.p}</strong> (${slot.time}) — <span style="color:#f5d77f;">${code}</span></div><div style="display:flex;gap:6px;"><button type="button" data-p="${slot.p}" data-s="present">P</button><button class="ghost" type="button" data-p="${slot.p}" data-s="absent">A</button></div>`;
+        row.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const pNum = Number(btn.dataset.p);
+            const st = btn.dataset.s;
+            requestConfirm(`${state.activeDate} P${pNum} (${code}) -> ${st.toUpperCase()}`, () => applyPeriodChange(state.activeDate, state.dayOrder, pNum, st));
+          });
+        });
         pList.appendChild(row);
       }
 
       const hList = document.getElementById("historyList");
-      hList.innerHTML = state.history.length
-        ? state.history.map((h) => `<div>• ${h}</div>`).join("")
-        : `<div>No period updates logged yet.</div>`;
+      hList.innerHTML = state.history.length ? state.history.map((h) => `<div>• ${h}</div>`).join("") : `<div>No logs yet.</div>`;
     }
 
-    document.getElementById("activeDate").addEventListener("change", (e) => {
-      state.activeDate = e.target.value || "2026-12-18";
-      saveState();
-      render();
-    });
-
-    document.getElementById("dayOrderSelect").addEventListener("change", (e) => {
-      pushUndo();
-      state.dayOrder = Number(e.target.value);
-      saveState();
-      render();
-    });
-
-    document.getElementById("markAllPresentBtn").addEventListener("click", () => {
-      addNemoMessage("nemo", applyDayOutcome(true));
-    });
-
-    document.getElementById("markAllAbsentBtn").addEventListener("click", () => {
-      addNemoMessage("nemo", applyDayOutcome(false));
-    });
-
-    document.getElementById("clearSimBtn").addEventListener("click", () => {
-      handleNemoCommand("clear sim");
-    });
+    document.getElementById("markAllPresentBtn").addEventListener("click", () => requestConfirm(`${state.activeDate} -> ALL PRESENT`, () => applyDayChange(state.activeDate, state.dayOrder, "present")));
+    document.getElementById("markAllAbsentBtn").addEventListener("click", () => requestConfirm(`${state.activeDate} -> ALL ABSENT`, () => applyDayChange(state.activeDate, state.dayOrder, "absent")));
+    document.getElementById("clearSimBtn").addEventListener("click", () => handleNemoFreestyle("clear sim"));
 
     document.getElementById("undoBtn").addEventListener("click", () => {
       const prev = state.undoStack.pop();
-      if (!prev) {
-        addNemoMessage("nemo", "Nothing to undo.");
-        return;
-      }
-      const parsed = JSON.parse(prev);
-      state.dayOrder = parsed.dayOrder;
-      state.subjects = parsed.subjects;
-      state.simulatedLeaves = parsed.simulatedLeaves;
-      state.history = parsed.history;
-      saveState();
-      render();
+      if (!prev) return addNemoMessage("nemo", "Nothing to undo.");
+      Object.assign(state, JSON.parse(prev));
+      saveState(); render();
       addNemoMessage("nemo", "Reverted last change.");
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      pushUndo();
-      state.subjects = structuredClone(INITIAL_STATE.subjects);
-      state.simulatedLeaves = [];
-      state.history = [];
-      state.dayOrder = 1;
-      saveState();
-      render();
-      addNemoMessage("nemo", "Reset to verified LMS baseline.");
+      requestConfirm("Reset LMS back to initial baseline?", () => {
+        pushUndo();
+        state = structuredClone(INITIAL_STATE);
+        saveState();
+        return "Reset to baseline.";
+      });
     });
 
     document.getElementById("nemoForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const inp = document.getElementById("nemoInput");
-      handleNemoCommand(inp.value);
+      handleNemoFreestyle(inp.value);
       inp.value = "";
     });
 
-    addNemoMessage("nemo", "NEMO online. Today is Day Order 1 (2026-12-18). Period P/A buttons update that subject's Date column.");
-    syncDecryptSnapshot();
+    runAutoPresentCatchup();
+    setInterval(runAutoPresentCatchup, 60000);
+    addNemoMessage("nemo", "NEMO freestyle online. Auto-present runs Mon–Fri on completed slots; absent/backdated changes ask for confirmation.");
     render();
   </script>
 </body>
