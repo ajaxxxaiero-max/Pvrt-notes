@@ -300,7 +300,7 @@
       background: rgba(239, 68, 68, 0.22); color: #fca5a5; font-size: 0.75rem; cursor: pointer; flex-shrink: 0;
     }
 
-    .apps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .apps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .app-tile {
       display: flex; align-items: center; justify-content: center; gap: 7px;
       padding: 10px 8px; border-radius: 12px;
@@ -408,6 +408,7 @@
       .left-col, .center-stage, .right-col, .bottom-strip { grid-column: 1; grid-row: auto; }
       .center-stage { min-height: 240px; }
       .file-row-form, .contact-form { grid-template-columns: 1fr; }
+      .apps-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -611,6 +612,7 @@
           <button class="app-tile" type="button" onclick="openInAppBrowser('https://www.instagram.com/')">Instagram</button>
           <button class="app-tile" type="button" onclick="openInAppBrowser('https://web.whatsapp.com/')">WhatsApp</button>
           <button class="app-tile" type="button" onclick="openInAppBrowser('https://web.telegram.org/k/')">Telegram</button>
+          <button class="app-tile" type="button" onclick="openInAppBrowser('./lms.html')">LMS</button>
         </div>
       </div>
 
