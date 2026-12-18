@@ -222,6 +222,8 @@
 
   <script>
     const STORAGE_KEY = "stuv_lms_nemo_v1";
+    const DECRYPT_SNAPSHOT_KEY = "stuv_lms_decrypt_snapshot_v1";
+    const LMS_SECRET_CODE = "STUV-LMS-WEE";
 
     const TIMETABLE = {
       1: ["SK", "SS", "KL", "AJ", "AR"],
@@ -269,21 +271,6 @@
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function pushUndo() {
-      const snap = JSON.stringify({
-        dayOrder: state.dayOrder,
-        subjects: state.subjects,
-        simulatedLeaves: state.simulatedLeaves,
-        history: state.history
-      });
-      state.undoStack.push(snap);
-      if (state.undoStack.length > 25) state.undoStack.shift();
-    }
-
     function resolveSubjectForSlot(dayOrder, periodIndex) {
       const code = TIMETABLE[dayOrder][periodIndex];
       if (Number(dayOrder) === 5 && code === "AJ" && periodIndex === 0) {
@@ -312,6 +299,50 @@
         }
       }
       return clone;
+    }
+
+    function syncDecryptSnapshot() {
+      const simMap = computeSimulatedTotals();
+      const rows = ["KL", "AJ", "EVS", "SK", "HN", "AR", "SS"].map((code) => {
+        const s = simMap[code];
+        const eff = Math.max(0, s.entered - s.exempt);
+        const pct = eff ? ((s.attended / eff) * 100).toFixed(2) : "100.00";
+        return {
+          date: s.lastDate || "-",
+          subject: s.name,
+          total: s.entered,
+          attended: s.attended,
+          absent: s.absent,
+          pct: `${pct}%`
+        };
+      });
+
+      localStorage.setItem(
+        DECRYPT_SNAPSHOT_KEY,
+        JSON.stringify({
+          code: LMS_SECRET_CODE,
+          updatedAt: new Date().toISOString(),
+          dayOrder: state.dayOrder,
+          activeDate: state.activeDate,
+          rows
+        })
+      );
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncDecryptSnapshot();
+    }
+
+    function pushUndo() {
+      const snap = JSON.stringify({
+        dayOrder: state.dayOrder,
+        subjects: state.subjects,
+        simulatedLeaves: state.simulatedLeaves,
+        history: state.history
+      });
+      state.undoStack.push(snap);
+      if (state.undoStack.length > 25) state.undoStack.shift();
     }
 
     function logHistory(text) {
@@ -566,6 +597,7 @@
     });
 
     addNemoMessage("nemo", "NEMO online. Today is Day Order 1 (2026-12-18). Period P/A buttons update that subject's Date column.");
+    syncDecryptSnapshot();
     render();
   </script>
 </body>
