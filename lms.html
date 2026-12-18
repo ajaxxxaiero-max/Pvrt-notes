@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMS // NEMO Attendance Engine</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #10203a 0%, #050811 72%);
+      color: #f8fafc;
+      padding: 18px;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(165deg, rgba(16, 22, 38, 0.96), rgba(7, 11, 22, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { font-size: 1.25rem; color: #f5d77f; }
+    .sub { font-size: 0.82rem; color: #94a3b8; margin-top: 3px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="text"], input[type="date"] {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(3, 6, 14, 0.92);
+      color: #f8fafc;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(135deg, #d4af37, #f5d77f);
+      color: #090d16;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.ghost {
+      background: rgba(212, 175, 55, 0.1);
+      color: #f5d77f;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi {
+      background: rgba(5, 9, 20, 0.9);
+      border: 1px solid rgba(56, 248, 255, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 0.74rem; color: #94a3b8; text-transform: uppercase; }
+    .kpi .val { font-size: 1.25rem; font-weight: 700; color: #38f8ff; margin-top: 4px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: #f5d77f; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pct-ok { color: #4ade80; font-weight: 700; }
+    .pct-warn { color: #facc15; font-weight: 700; }
+    .pct-low { color: #f87171; font-weight: 700; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+    .nemo-log {
+      height: 240px;
+      overflow-y: auto;
+      background: rgba(3, 6, 14, 0.92);
+      border: 1px solid rgba(56, 248, 255, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .msg-user { align-self: flex-end; background: rgba(212, 175, 55, 0.18); border: 1px solid rgba(212, 175, 55, 0.4); padding: 8px 12px; border-radius: 12px; max-width: 85%; }
+    .msg-nemo { align-self: flex-start; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 248, 255, 0.35); padding: 8px 12px; border-radius: 12px; max-width: 90%; white-space: pre-line; }
+    .nemo-form { display: flex; gap: 8px; margin-top: 10px; }
+    .nemo-form input { flex: 1; }
+    .period-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .period-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(5, 9, 20, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      font-size: 0.84rem;
+    }
+    .history-list {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <h1>LMS Attendance // NEMO Engine</h1>
+          <div class="sub">2:00–6:30 PM • Break 4:30–5:00 PM (3 before, 2 after) • EVS on Day Order 5 (AJ slot)</div>
+        </div>
+        <div class="controls">
+          <label style="font-size:0.8rem;color:#94a3b8;">Date:
+            <input type="date" id="activeDate" />
+          </label>
+          <label style="font-size:0.8rem;color:#94a3b8;">Day Order:
+            <select id="dayOrderSelect">
+              <option value="1">DO 1</option>
+              <option value="2">DO 2</option>
+              <option value="3">DO 3</option>
+              <option value="4">DO 4</option>
+              <option value="5">DO 5</option>
+              <option value="6">DO 6</option>
+            </select>
+          </label>
+          <button class="ghost" type="button" id="undoBtn">Undo</button>
+          <button class="ghost" type="button" id="resetBtn">Reset LMS</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Overall %</div><div class="val" id="overallPct">0%</div></div>
+        <div class="kpi"><div class="label">Attended / Effective</div><div class="val" id="overallCounts">0 / 0</div></div>
+        <div class="kpi"><div class="label">Total Absent</div><div class="val" id="overallAbsent">0</div></div>
+        <div class="kpi"><div class="label">Sim Mode</div><div class="val" id="simBadge">LIVE</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top-bar">
+        <h2 style="font-size:1rem;color:#f5d77f;">Subject Attendance (Date First)</h2>
+        <span class="sub" id="syncNote">Dates update only when a period is completed/logged.</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Subject</th>
+              <th>Code</th>
+              <th>Entered</th>
+              <th>Exempt</th>
+              <th>Attended</th>
+              <th>Absent</th>
+              <th>%</th>
+            </tr>
+          </thead>
+          <tbody id="attTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2 style="font-size:1rem;color:#f5d77f;">NEMO — Attendance & Leave Assistant</h2>
+        <div class="sub">Try: "today absent", "complete period 1", "saturday college", "leave 2026-12-22", "day order 2", "clear sim"</div>
+        <div class="nemo-log" id="nemoLog"></div>
+        <form class="nemo-form" id="nemoForm">
+          <input type="text" id="nemoInput" placeholder="Tell NEMO about absent, leave, sat/sun college, or day order..." autocomplete="off" />
+          <button type="submit">Ask NEMO</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1rem;color:#f5d77f;">Today's 5 Periods</h2>
+        <div class="period-list" id="periodList"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="markAllPresentBtn">All Present</button>
+          <button class="ghost" type="button" id="markAllAbsentBtn">All Absent</button>
+          <button class="ghost" type="button" id="clearSimBtn">Clear Sim</button>
+        </div>
+        <h3 style="font-size:0.9rem;color:#f5d77f;margin-top:16px;">Recent Logs</h3>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "stuv_lms_nemo_v1";
+
+    const TIMETABLE = {
+      1: ["SK", "SS", "KL", "AJ", "AR"],
+      2: ["AR", "SS", "AJ", "KL", "SK"],
+      3: ["SK", "AR", "AJ", "KL", "HN"],
+      4: ["HN", "SK", "AJ", "KL", "AR"],
+      5: ["AJ", "KL", "HN", "AR", "SK"],
+      6: ["AJ", "KL", "AR", "SK", "HN"]
+    };
+
+    const PERIOD_SLOTS = [
+      { p: 1, time: "2:00–2:45", part: "Before break" },
+      { p: 2, time: "2:45–3:30", part: "Before break" },
+      { p: 3, time: "3:30–4:30", part: "Before break" },
+      { p: 4, time: "5:00–5:45", part: "After break" },
+      { p: 5, time: "5:45–6:30", part: "After break" }
+    ];
+
+    const INITIAL_STATE = {
+      activeDate: "2026-12-18",
+      dayOrder: 1,
+      subjects: {
+        KL:  { name: "Business Statistics", code: "KL", entered: 18, exempt: 1, attended: 16, absent: 1, lastDate: "-" },
+        AJ:  { name: "Entrepreneurial Development", code: "AJ", entered: 15, exempt: 1, attended: 14, absent: 0, lastDate: "-" },
+        EVS: { name: "Environmental Studies", code: "EVS", entered: 3, exempt: 0, attended: 3, absent: 0, lastDate: "-" },
+        SK:  { name: "Operations Research", code: "SK", entered: 18, exempt: 1, attended: 17, absent: 0, lastDate: "-" },
+        HN:  { name: "Organisational Behaviour", code: "HN", entered: 15, exempt: 0, attended: 15, absent: 0, lastDate: "-" },
+        AR:  { name: "Research Methodology", code: "AR", entered: 15, exempt: 1, attended: 13, absent: 1, lastDate: "-" },
+        SS:  { name: "Softskills IV", code: "SS", entered: 6, exempt: 1, attended: 5, absent: 0, lastDate: "-" }
+      },
+      simulatedLeaves: [],
+      history: [],
+      undoStack: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(INITIAL_STATE);
+        return { ...structuredClone(INITIAL_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(INITIAL_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function pushUndo() {
+      const snap = JSON.stringify({
+        dayOrder: state.dayOrder,
+        subjects: state.subjects,
+        simulatedLeaves: state.simulatedLeaves,
+        history: state.history
+      });
+      state.undoStack.push(snap);
+      if (state.undoStack.length > 25) state.undoStack.shift();
+    }
+
+    function resolveSubjectForSlot(dayOrder, periodIndex) {
+      const code = TIMETABLE[dayOrder][periodIndex];
+      if (Number(dayOrder) === 5 && code === "AJ" && periodIndex === 0) {
+        return "EVS";
+      }
+      return code;
+    }
+
+    function calcPct(sub) {
+      const eff = Math.max(0, sub.entered - sub.exempt);
+      if (!eff) return 100;
+      return (sub.attended / eff) * 100;
+    }
+
+    function computeSimulatedTotals() {
+      const clone = {};
+      for (const [k, v] of Object.entries(state.subjects)) {
+        clone[k] = { ...v };
+      }
+      for (const lv of state.simulatedLeaves) {
+        const doNum = Number(lv.dayOrder) || state.dayOrder;
+        for (let i = 0; i < 5; i++) {
+          const code = resolveSubjectForSlot(doNum, i);
+          clone[code].entered += 1;
+          clone[code].absent += 1;
+        }
+      }
+      return clone;
+    }
+
+    function logHistory(text) {
+      state.history.unshift(`${state.activeDate} (DO ${state.dayOrder}) — ${text}`);
+      if (state.history.length > 40) state.history.pop();
+    }
+
+    function addNemoMessage(sender, text) {
+      const log = document.getElementById("nemoLog");
+      const div = document.createElement("div");
+      div.className = sender === "user" ? "msg-user" : "msg-nemo";
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function applyPeriodOutcome(periodNum, isPresent, customDate = null) {
+      pushUndo();
+      const dt = customDate || state.activeDate;
+      const code = resolveSubjectForSlot(state.dayOrder, periodNum - 1);
+      const sub = state.subjects[code];
+      sub.entered += 1;
+      if (isPresent) sub.attended += 1;
+      else sub.absent += 1;
+      sub.lastDate = dt;
+      logHistory(`P${periodNum} ${code}: ${isPresent ? "Present" : "Absent"}`);
+      saveState();
+      render();
+      return `${sub.name} (${code}) P${periodNum} marked ${isPresent ? "Present" : "Absent"} on ${dt}. New %: ${calcPct(sub).toFixed(2)}%`;
+    }
+
+    function applyDayOutcome(isPresent) {
+      pushUndo();
+      const dt = state.activeDate;
+      for (let p = 1; p <= 5; p++) {
+        const code = resolveSubjectForSlot(state.dayOrder, p - 1);
+        const sub = state.subjects[code];
+        sub.entered += 1;
+        if (isPresent) sub.attended += 1;
+        else sub.absent += 1;
+        sub.lastDate = dt;
+      }
+      logHistory(`Full Day Order ${state.dayOrder}: ${isPresent ? "All Present" : "All Absent"}`);
+      saveState();
+      render();
+      return `Day Order ${state.dayOrder} (${dt}) updated: ${isPresent ? "All 5 periods Present" : "All 5 periods Absent"}.`;
+    }
+
+    function handleNemoCommand(raw) {
+      const q = raw.trim().toLowerCase();
+      if (!q) return;
+      addNemoMessage("user", raw);
+
+      const dateMatch = q.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+      const doMatch = q.match(/\b(?:day\s*order|do)\s*([1-6])\b/);
+      const pMatch = q.match(/\b(?:period|p)\s*([1-5])\b/);
+
+      if (doMatch) {
+        pushUndo();
+        state.dayOrder = Number(doMatch[1]);
+        saveState();
+        render();
+        addNemoMessage("nemo", `Day Order set to ${state.dayOrder}.`);
+        return;
+      }
+
+      if (q.includes("clear sim") || q.includes("reset sim")) {
+        pushUndo();
+        state.simulatedLeaves = [];
+        saveState();
+        render();
+        addNemoMessage("nemo", "Cleared all simulated future leaves.");
+        return;
+      }
+
+      if (q.includes("undo")) {
+        document.getElementById("undoBtn").click();
+        return;
+      }
+
+      if (q.includes("saturday") || q.includes("sunday")) {
+        const dayName = q.includes("saturday") ? "Saturday" : "Sunday";
+        if (q.includes("leave") || q.includes("holiday") || q.includes("off")) {
+          addNemoMessage("nemo", `${dayName} noted as holiday — no periods added.`);
+        } else {
+          addNemoMessage("nemo", `${dayName} college active on Day Order ${state.dayOrder}. Use "all present" or "today absent" after classes.`);
+        }
+        return;
+      }
+
+      if (q.includes("leave") && dateMatch) {
+        const simDO = state.dayOrder;
+        state.simulatedLeaves.push({ date: dateMatch[1], dayOrder: simDO });
+        saveState();
+        render();
+        addNemoMessage("nemo", `Simulated future leave on ${dateMatch[1]} (using DO ${simDO}, 5 periods). Table now shows projected %; say "clear sim" to remove.`);
+        return;
+      }
+
+      if (pMatch) {
+        const pNum = Number(pMatch[1]);
+        const isPresent = q.includes("present") || q.includes("attend") || q.includes("complete");
+        addNemoMessage("nemo", applyPeriodOutcome(pNum, isPresent, dateMatch?.[1]));
+        return;
+      }
+
+      if (q.includes("absent") || q.includes("leave") || q.includes("bunk")) {
+        addNemoMessage("nemo", applyDayOutcome(false));
+        return;
+      }
+
+      if (q.includes("present") || q.includes("attended")) {
+        addNemoMessage("nemo", applyDayOutcome(true));
+        return;
+      }
+
+      const simMap = computeSimulatedTotals();
+      const lowest = Object.values(simMap).sort((a, b) => calcPct(a) - calcPct(b))[0];
+      addNemoMessage(
+        "nemo",
+        `Lowest subject right now: ${lowest.name} (${lowest.code}) at ${calcPct(lowest).toFixed(2)}%.\nCommands: "today absent", "all present", "complete period 1", "leave 2026-12-22", "day order 2", "clear sim".`
+      );
+    }
+
+    function render() {
+      document.getElementById("activeDate").value = state.activeDate;
+      document.getElementById("dayOrderSelect").value = String(state.dayOrder);
+
+      const simMap = computeSimulatedTotals();
+      const tbody = document.getElementById("attTableBody");
+      tbody.innerHTML = "";
+
+      let sumAtt = 0, sumEff = 0, sumAbs = 0;
+
+      for (const code of ["KL", "AJ", "EVS", "SK", "HN", "AR", "SS"]) {
+        const s = simMap[code];
+        const eff = Math.max(0, s.entered - s.exempt);
+        const pct = calcPct(s);
+        sumAtt += s.attended;
+        sumEff += eff;
+        sumAbs += s.absent;
+
+        const cls = pct >= 85 ? "pct-ok" : pct >= 75 ? "pct-warn" : "pct-low";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${s.lastDate}</td>
+          <td>${s.name}</td>
+          <td>${s.code}</td>
+          <td>${s.entered}</td>
+          <td>${s.exempt}</td>
+          <td>${s.attended}</td>
+          <td>${s.absent}</td>
+          <td class="${cls}">${pct.toFixed(2)}%</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const overall = sumEff ? (sumAtt / sumEff) * 100 : 100;
+      document.getElementById("overallPct").textContent = overall.toFixed(2) + "%";
+      document.getElementById("overallCounts").textContent = `${sumAtt} / ${sumEff}`;
+      document.getElementById("overallAbsent").textContent = String(sumAbs);
+
+      const simBadge = document.getElementById("simBadge");
+      if (state.simulatedLeaves.length > 0) {
+        simBadge.textContent = `SIM (${state.simulatedLeaves.length})`;
+        simBadge.style.color = "#facc15";
+      } else {
+        simBadge.textContent = "LIVE";
+        simBadge.style.color = "#38f8ff";
+      }
+
+      const pList = document.getElementById("periodList");
+      pList.innerHTML = "";
+      for (const slot of PERIOD_SLOTS) {
+        const code = resolveSubjectForSlot(state.dayOrder, slot.p - 1);
+        const sub = state.subjects[code];
+        const row = document.createElement("div");
+        row.className = "period-row";
+        row.innerHTML = `
+          <div><strong>P${slot.p}</strong> (${slot.time}) — <span style="color:#f5d77f;">${sub.code}</span></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" onclick="applyPeriodOutcome(${slot.p}, true); render();">P</button>
+            <button class="ghost" type="button" onclick="applyPeriodOutcome(${slot.p}, false); render();">A</button>
+          </div>
+        `;
+        pList.appendChild(row);
+      }
+
+      const hList = document.getElementById("historyList");
+      hList.innerHTML = state.history.length
+        ? state.history.map((h) => `<div>• ${h}</div>`).join("")
+        : `<div>No period updates logged yet.</div>`;
+    }
+
+    document.getElementById("activeDate").addEventListener("change", (e) => {
+      state.activeDate = e.target.value || "2026-12-18";
+      saveState();
+      render();
+    });
+
+    document.getElementById("dayOrderSelect").addEventListener("change", (e) => {
+      pushUndo();
+      state.dayOrder = Number(e.target.value);
+      saveState();
+      render();
+    });
+
+    document.getElementById("markAllPresentBtn").addEventListener("click", () => {
+      addNemoMessage("nemo", applyDayOutcome(true));
+    });
+
+    document.getElementById("markAllAbsentBtn").addEventListener("click", () => {
+      addNemoMessage("nemo", applyDayOutcome(false));
+    });
+
+    document.getElementById("clearSimBtn").addEventListener("click", () => {
+      handleNemoCommand("clear sim");
+    });
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      const prev = state.undoStack.pop();
+      if (!prev) {
+        addNemoMessage("nemo", "Nothing to undo.");
+        return;
+      }
+      const parsed = JSON.parse(prev);
+      state.dayOrder = parsed.dayOrder;
+      state.subjects = parsed.subjects;
+      state.simulatedLeaves = parsed.simulatedLeaves;
+      state.history = parsed.history;
+      saveState();
+      render();
+      addNemoMessage("nemo", "Reverted last change.");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      pushUndo();
+      state.subjects = structuredClone(INITIAL_STATE.subjects);
+      state.simulatedLeaves = [];
+      state.history = [];
+      state.dayOrder = 1;
+      saveState();
+      render();
+      addNemoMessage("nemo", "Reset to verified LMS baseline.");
+    });
+
+    document.getElementById("nemoForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("nemoInput");
+      handleNemoCommand(inp.value);
+      inp.value = "";
+    });
+
+    addNemoMessage("nemo", "NEMO online. Today is Day Order 1 (2026-12-18). Period P/A buttons update that subject's Date column.");
+    render();
+  </script>
+</body>
+</html>
