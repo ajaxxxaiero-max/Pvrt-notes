@@ -17,7 +17,7 @@
     }
     .card {
       width: 100%;
-      max-width: 540px;
+      max-width: 640px;
       background: linear-gradient(165deg, rgba(16, 22, 38, 0.96), rgba(7, 11, 22, 0.98));
       border: 1px solid rgba(212, 175, 55, 0.45);
       border-radius: 20px;
@@ -80,6 +80,36 @@
       font-size: 0.82rem;
       font-weight: 600;
     }
+
+    /* Read-only LMS snapshot table for STUV-LMS-WEE */
+    .lms-readonly-card {
+      background: rgba(5, 9, 20, 0.95);
+      border: 1px solid rgba(56, 248, 255, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .lms-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .lms-table-wrap { overflow-x: auto; }
+    .lms-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    .lms-table th, .lms-table td {
+      padding: 8px 7px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .lms-table th { color: #f5d77f; font-size: 0.74rem; text-transform: uppercase; }
 
     /* Medium-large box when STUV-00000-WEE is decrypted */
     .vishwa-box {
@@ -165,6 +195,9 @@
       appId: "1:328382083928:web:ee262e6a14fbb6e4a36b2d"
     };
 
+    const LMS_SNAPSHOT_KEY = "stuv_lms_decrypt_snapshot_v1";
+    const LMS_CODE = "STUV-LMS-WEE";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -193,6 +226,7 @@
     function normalizeStuvCode(rawValue) {
       const upper = String(rawValue || "").trim().toUpperCase();
       if (!upper) return "";
+      if (upper === LMS_CODE || upper === "LMS-WEE") return LMS_CODE;
 
       if (/^STUV-\d{5}-WEE$/.test(upper)) {
         return upper;
@@ -204,6 +238,63 @@
       }
 
       return upper;
+    }
+
+    function renderLmsSnapshot() {
+      const raw = localStorage.getItem(LMS_SNAPSHOT_KEY);
+      if (!raw) {
+        statusMsg.textContent = "No LMS snapshot found yet. Open LMS in this browser once.";
+        return;
+      }
+
+      let snap;
+      try {
+        snap = JSON.parse(raw);
+      } catch {
+        statusMsg.textContent = "LMS snapshot is unreadable.";
+        return;
+      }
+
+      const rows = Array.isArray(snap.rows) ? snap.rows : [];
+      const updatedLabel = snap.updatedAt
+        ? new Date(snap.updatedAt).toLocaleString()
+        : "Latest";
+
+      const trHtml = rows.map((r) => `
+        <tr>
+          <td>${escapeHtml(r.date || "-")}</td>
+          <td>${escapeHtml(r.subject || "-")}</td>
+          <td>${escapeHtml(r.total ?? 0)}</td>
+          <td>${escapeHtml(r.attended ?? 0)}</td>
+          <td>${escapeHtml(r.absent ?? 0)}</td>
+          <td>${escapeHtml(r.pct || "0%")}</td>
+        </tr>
+      `).join("");
+
+      statusMsg.textContent = "LMS Read-Only View (Edit only in LMS vault)";
+      outputBox.innerHTML = `
+        <div class="lms-readonly-card">
+          <div class="lms-meta">
+            <span>DO ${escapeHtml(snap.dayOrder ?? "-")} • ${escapeHtml(snap.activeDate || "-")}</span>
+            <span>Updated: ${escapeHtml(updatedLabel)}</span>
+          </div>
+          <div class="lms-table-wrap">
+            <table class="lms-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Subject</th>
+                  <th>Total</th>
+                  <th>Attended</th>
+                  <th>Absent</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody>${trHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
 
     function readFileAsDataUrl(file) {
@@ -288,6 +379,11 @@
 
       if (!code) {
         statusMsg.textContent = "Please enter a STUV-XXXXX-WEE or Stuvie 5-digit code.";
+        return;
+      }
+
+      if (code === LMS_CODE) {
+        renderLmsSnapshot();
         return;
       }
 
