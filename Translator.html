@@ -1,0 +1,740 @@
+html
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VTranslate - Split-Screen Document & PDF Translator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PDF.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(107, 114, 128, 0.6);
+        }
+        .dark .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(75, 85, 99, 0.6);
+        }
+        .pdf-page-canvas {
+            max-width: 100%;
+            height: auto !important;
+            display: block;
+            margin: 0 auto;
+        }
+        .resizer {
+            cursor: col-resize;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+
+    <!-- Login Lock Screen Overlay (Clean White Theme - Phone OTP) -->
+    <div id="loginOverlay" class="fixed inset-0 z-[100] bg-white flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl shadow-xl p-6 sm:p-8 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 mb-5">
+                <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                <span class="text-xs font-bold tracking-tight text-slate-900">VTranslate</span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 mb-1">Phone Verification</h2>
+            <p class="text-xs text-slate-500 mb-6">Enter your mobile number to receive a 6-digit OTP and open VTranslate.</p>
+
+            <!-- Step 1: Phone Number -->
+            <form id="phoneForm" onsubmit="handleSendOtp(event)" class="space-y-3.5 text-left">
+                <div>
+                    <label for="loginPhone" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number</label>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-100 text-slate-700 text-sm font-medium">+91</span>
+                        <input type="tel" id="loginPhone" required pattern="[0-9]{10}" maxlength="10" placeholder="9876543210"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                    </div>
+                </div>
+                <p id="phoneError" class="hidden text-xs font-medium text-red-600 text-center pt-1"></p>
+                <button type="submit"
+                    class="w-full mt-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                    Send OTP
+                </button>
+            </form>
+
+            <!-- Step 2: OTP Verification -->
+            <form id="otpForm" onsubmit="handleVerifyOtp(event)" class="hidden space-y-3.5 text-left">
+                <div class="text-center mb-2">
+                    <span class="text-xs text-slate-500">OTP sent to <strong id="displayPhone" class="text-slate-800"></strong></span>
+                    <button type="button" onclick="resetPhoneStep()" class="ml-2 text-xs text-indigo-600 hover:underline font-medium">Change</button>
+                </div>
+                <div>
+                    <label for="loginOtp" class="block text-xs font-semibold text-slate-700 mb-1">Enter 6-Digit OTP</label>
+                    <input type="text" id="loginOtp" required pattern="[0-9]{6}" maxlength="6" placeholder="123456"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-sm text-center tracking-widest font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
+                </div>
+                <p id="demoOtpHint" class="text-[11px] text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-lg px-2.5 py-1.5 text-center"></p>
+                <p id="otpError" class="hidden text-xs font-medium text-red-600 text-center pt-1">Invalid OTP. Please try again.</p>
+                <button type="submit"
+                    class="w-full mt-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                    Verify & Open VTranslate
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Status-Bar Style Toolbar -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2.5 sm:px-4 py-2 flex items-center justify-between gap-2 z-20 shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.txt" class="hidden">
+            <button onclick="document.getElementById('fileInput').click()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium transition cursor-pointer shrink-0" title="Upload PDF, Image or Text">
+                <i class="fa-solid fa-cloud-arrow-up text-indigo-600 dark:text-indigo-400"></i>
+                <span class="hidden sm:inline">Upload</span>
+            </button>
+            <button id="togglePasteBtn" onclick="openPasteModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium transition cursor-pointer shrink-0" title="Paste Text">
+                <i class="fa-regular fa-paste text-indigo-600 dark:text-indigo-400"></i>
+                <span class="hidden md:inline">Paste</span>
+            </button>
+            <div class="relative shrink-0">
+                <select id="languageSelect" class="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-lg pl-2.5 pr-6 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                    <option value="Tanglish (Tamil in English script)" selected>Tanglish</option>
+                    <option value="Tamil">Tamil</option>
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Malayalam">Malayalam</option>
+                    <option value="Telugu">Telugu</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-500">
+                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shrink-0 select-none">
+            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+            <h1 class="font-bold text-xs sm:text-sm tracking-tight text-slate-900 dark:text-white">VTranslate</h1>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="translateBtn" onclick="startTranslation()" disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span class="hidden sm:inline">Translate</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 select-none" title="Synchronized Scrolling">
+                <i class="fa-solid fa-arrows-up-down text-[10px] text-indigo-600 dark:text-indigo-400"></i>
+                <div class="relative">
+                    <input type="checkbox" id="syncScrollToggle" checked class="sr-only peer">
+                    <div class="w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-600 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-indigo-600"></div>
+                </div>
+            </label>
+            <button id="themeToggle" onclick="toggleTheme()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Toggle Dark/Light Mode">
+                <i id="themeIcon" class="fa-solid fa-moon text-xs"></i>
+            </button>
+            <button id="apiKeyBtn" onclick="openApiKeyModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="Set Gemini API Key">
+                <i class="fa-solid fa-key text-xs text-amber-500"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div id="statusBar" class="hidden bg-indigo-50 dark:bg-indigo-950/60 border-b border-indigo-200 dark:border-indigo-800/50 px-4 py-1.5 text-xs font-medium text-indigo-800 dark:text-indigo-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+            <i id="statusIcon" class="fa-solid fa-circle-info"></i>
+            <span id="statusText">Ready.</span>
+        </div>
+        <button onclick="hideStatus()" class="text-indigo-500 hover:text-indigo-700 dark:hover:text-indigo-300">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- Split-Screen Main Container -->
+    <main id="splitContainer" class="flex-1 flex flex-col md:flex-row min-h-0 relative overflow-hidden">
+        <!-- LEFT PANEL -->
+        <section id="leftPanelWrapper" class="flex flex-col w-full md:w-1/2 h-1/2 md:h-full bg-white dark:bg-slate-900/50 min-w-0 min-h-0">
+            <div class="px-3 sm:px-4 py-1.5 bg-white dark:bg-slate-900/80 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i class="fa-regular fa-file-lines text-slate-400 text-xs"></i>
+                    <span id="docTitle" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">Original Document</span>
+                </div>
+                <span id="pageCountBadge" class="hidden text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">0 Pages</span>
+            </div>
+            <div id="leftScroll" class="flex-1 overflow-y-auto custom-scroll smooth-pane p-3 sm:p-4 space-y-4 relative bg-white dark:bg-slate-950">
+                <div id="leftEmptyState" class="h-full flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900/30">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3 border border-slate-100 dark:border-slate-800">
+                        <i class="fa-solid fa-file-pdf text-2xl"></i>
+                    </div>
+                    <h2 class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 mb-1">Upload PDF, Image or Text</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mb-4">
+                        Smooth & lightweight for all phones. Scroll here to automatically sync with the right panel.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="document.getElementById('fileInput').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium shadow-sm transition cursor-pointer">
+                            <i class="fa-solid fa-upload mr-1.5"></i> Choose File
+                        </button>
+                        <button onclick="openPasteModal()" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium transition cursor-pointer">
+                            <i class="fa-regular fa-paste mr-1.5"></i> Paste Text
+                        </button>
+                    </div>
+                </div>
+                <div id="originalContent" class="hidden space-y-4 pb-10"></div>
+            </div>
+        </section>
+
+        <!-- Resizer -->
+        <div id="resizer" class="resizer hidden md:flex items-center justify-center w-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500 dark:hover:bg-indigo-500 transition-colors shrink-0 z-10" title="Drag to resize panels">
+            <div class="w-0.5 h-8 bg-slate-300 dark:bg-slate-600 rounded-full"></div>
+        </div>
+        <div class="md:hidden h-1 bg-slate-100 dark:bg-slate-800 shrink-0"></div>
+
+        <!-- RIGHT PANEL -->
+        <section id="rightPanelWrapper" class="flex flex-col w-full md:w-1/2 h-1/2 md:h-full bg-white dark:bg-slate-950 min-w-0 min-h-0">
+            <div class="px-3 sm:px-4 py-1.5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i class="fa-solid fa-sparkles text-indigo-600 dark:text-indigo-400 text-xs"></i>
+                    <span id="translatedTitle" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">VTranslate Output (Tanglish)</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="copyBtn" onclick="copyTranslatedText()" class="p-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-medium transition cursor-pointer" title="Copy Translated Text">
+                        <i class="fa-regular fa-copy"></i>
+                        <span class="hidden sm:inline ml-1">Copy</span>
+                    </button>
+                    <button id="downloadBtn" onclick="downloadTranslatedText()" class="p-1 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-medium transition cursor-pointer" title="Download as .txt">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline ml-1">Save</span>
+                    </button>
+                </div>
+            </div>
+            <div id="rightScroll" class="flex-1 overflow-y-auto custom-scroll smooth-pane p-3 sm:p-4 space-y-4 relative bg-white dark:bg-slate-950">
+                <div id="rightEmptyState" class="h-full flex flex-col items-center justify-center text-center p-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900/30">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-800/80 text-slate-400 dark:text-slate-500 flex items-center justify-center mb-3 border border-slate-100 dark:border-slate-800">
+                        <i class="fa-solid fa-book-open-reader text-2xl"></i>
+                    </div>
+                    <h2 class="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-300 mb-1">Translation Appears Here</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
+                        Choose your language at the top and tap <span class="font-semibold text-indigo-600 dark:text-indigo-400">Translate</span>. Everything stays cleanly aligned.
+                    </p>
+                </div>
+                <div id="translatedContent" class="hidden space-y-5 pb-16"></div>
+                <div id="loadingIndicator" class="hidden py-8 flex flex-col items-center justify-center text-center">
+                    <div class="w-10 h-10 border-4 border-indigo-200 dark:border-indigo-900 border-t-indigo-600 dark:border-t-indigo-400 rounded-full animate-spin mb-3"></div>
+                    <p id="loadingText" class="text-sm font-medium text-indigo-600 dark:text-indigo-400">Translating with Gemini AI...</p>
+                </div>
+                <div id="batchControls" class="hidden sticky bottom-2 flex flex-wrap justify-center gap-2 pt-2">
+                    <button id="translateNextBtn" onclick="translateNextBatch()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-500/25 transition cursor-pointer flex items-center gap-2">
+                        <i class="fa-solid fa-forward-step"></i>
+                        <span id="nextBatchLabel">Translate Next Pages</span>
+                    </button>
+                    <button id="translateAllBtn" onclick="translateAllRemaining()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold shadow-lg transition cursor-pointer flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Translate All Remaining</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Paste Modal -->
+    <div id="pasteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="font-semibold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-regular fa-paste text-indigo-600"></i> Paste Document Text
+                </h3>
+                <button onclick="closePasteModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+                <textarea id="rawTextInput" placeholder="Paste your English notes, paragraphs, or textbook content here..." class="w-full flex-1 min-h-[220px] p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none custom-scroll"></textarea>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closePasteModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer">Cancel</button>
+                <button onclick="loadPastedText()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">Load & Preview</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Modal -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="font-semibold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-500"></i> Gemini API Key
+                </h3>
+                <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    Enter your free Gemini API key to enable AI translation. It is saved locally in your browser.
+                </p>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                    Get a free key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 dark:text-indigo-400 underline">Google AI Studio</a>.
+                </p>
+            </div>
+            <div class="px-5 py-3 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="closeApiKeyModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer">Cancel</button>
+                <button onclick="saveApiKey()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        const state = {
+            docType: null,
+            fileName: 'Document',
+            pdfPages: [],
+            translatedPages: {},
+            imageBase64: null,
+            imageMimeType: null,
+            rawText: '',
+            isTranslating: false,
+            batchSize: 2,
+            nextPageIndex: 0
+        };
+
+        const fileInput = document.getElementById('fileInput');
+        const leftScroll = document.getElementById('leftScroll');
+        const rightScroll = document.getElementById('rightScroll');
+        const syncScrollToggle = document.getElementById('syncScrollToggle');
+        const languageSelect = document.getElementById('languageSelect');
+        const translateBtn = document.getElementById('translateBtn');
+        const originalContent = document.getElementById('originalContent');
+        const translatedContent = document.getElementById('translatedContent');
+        const leftEmptyState = document.getElementById('leftEmptyState');
+        const rightEmptyState = document.getElementById('rightEmptyState');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const loadingText = document.getElementById('loadingText');
+        const batchControls = document.getElementById('batchControls');
+        const nextBatchLabel = document.getElementById('nextBatchLabel');
+        const pageCountBadge = document.getElementById('pageCountBadge');
+        const docTitle = document.getElementById('docTitle');
+        const translatedTitle = document.getElementById('translatedTitle');
+
+        let apiKey = localStorage.getItem('synctranslate_gemini_api_key') || "";
+        const ADMIN_NOTIFY_EMAIL = "Vishwaraj981@gmail.com";
+        let currentOtp = "";
+        let pendingPhone = "";
+
+        function handleSendOtp(event) {
+            event.preventDefault();
+            const phoneInput = document.getElementById('loginPhone').value.trim();
+            const errorEl = document.getElementById('phoneError');
+            if (!/^[0-9]{10}$/.test(phoneInput)) {
+                errorEl.textContent = "Please enter a valid 10-digit mobile number.";
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+            pendingPhone = `+91 ${phoneInput}`;
+            currentOtp = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('displayPhone').textContent = pendingPhone;
+            document.getElementById('demoOtpHint').textContent = `Demo OTP (SMS backend required for live SMS): ${currentOtp}`;
+            document.getElementById('phoneForm').classList.add('hidden');
+            document.getElementById('otpForm').classList.remove('hidden');
+            document.getElementById('loginOtp').focus();
+        }
+
+        function resetPhoneStep() {
+            document.getElementById('otpForm').classList.add('hidden');
+            document.getElementById('phoneForm').classList.remove('hidden');
+            document.getElementById('otpError').classList.add('hidden');
+            document.getElementById('loginOtp').value = '';
+        }
+
+        function handleVerifyOtp(event) {
+            event.preventDefault();
+            const enteredOtp = document.getElementById('loginOtp').value.trim();
+            const errorEl = document.getElementById('otpError');
+            if (enteredOtp !== currentOtp) {
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+            notifyAdminPhoneLogin(pendingPhone);
+            document.getElementById('loginOverlay').classList.add('hidden');
+            sessionStorage.setItem('vtranslate_auth', '1');
+            sessionStorage.setItem('vtranslate_user_phone', pendingPhone);
+        }
+
+        function notifyAdminPhoneLogin(phoneNumber) {
+            const loginTime = new Date().toLocaleString();
+            const logs = JSON.parse(localStorage.getItem('vtranslate_login_logs') || '[]');
+            logs.push({ phone: phoneNumber, time: loginTime });
+            localStorage.setItem('vtranslate_login_logs', JSON.stringify(logs));
+            if (ADMIN_NOTIFY_EMAIL && ADMIN_NOTIFY_EMAIL !== "your-email@example.com") {
+                fetch(`https://formsubmit.co/ajax/${encodeURIComponent(ADMIN_NOTIFY_EMAIL)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ subject: "New VTranslate Login", phone: phoneNumber, time: loginTime })
+                }).catch(() => {});
+            }
+        }
+
+        if (sessionStorage.getItem('vtranslate_auth') === '1') {
+            const overlay = document.getElementById('loginOverlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function getGeminiApiUrl() {
+            return `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+        }
+        function openApiKeyModal() {
+            document.getElementById('apiKeyInput').value = apiKey;
+            document.getElementById('apiKeyModal').classList.remove('hidden');
+            document.getElementById('apiKeyInput').focus();
+        }
+        function closeApiKeyModal() {
+            document.getElementById('apiKeyModal').classList.add('hidden');
+        }
+        function saveApiKey() {
+            const val = document.getElementById('apiKeyInput').value.trim();
+            apiKey = val;
+            if (val) {
+                localStorage.setItem('synctranslate_gemini_api_key', val);
+                showStatus('Gemini API key saved! You can now translate.', 'success');
+            } else {
+                localStorage.removeItem('synctranslate_gemini_api_key');
+                showStatus('API key cleared.', 'info');
+            }
+            closeApiKeyModal();
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon text-sm';
+            } else {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-sm text-amber-400';
+            }
+        }
+
+        function showStatus(message, type = 'info') {
+            const bar = document.getElementById('statusBar');
+            const text = document.getElementById('statusText');
+            const icon = document.getElementById('statusIcon');
+            text.textContent = message;
+            bar.classList.remove('hidden', 'bg-indigo-50', 'bg-red-50', 'bg-emerald-50', 'text-indigo-800', 'text-red-800', 'text-emerald-800');
+            if (type === 'error') {
+                bar.classList.add('bg-red-50', 'dark:bg-red-950/60', 'text-red-800', 'dark:text-red-200');
+                icon.className = 'fa-solid fa-circle-exclamation text-red-500';
+            } else if (type === 'success') {
+                bar.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'text-emerald-800', 'dark:text-emerald-200');
+                icon.className = 'fa-solid fa-circle-check text-emerald-500';
+            } else {
+                bar.classList.add('bg-indigo-50', 'dark:bg-indigo-950/60', 'text-indigo-800', 'dark:text-indigo-200');
+                icon.className = 'fa-solid fa-circle-info text-indigo-500';
+            }
+        }
+        function hideStatus() { document.getElementById('statusBar').classList.add('hidden'); }
+
+        languageSelect.addEventListener('change', () => {
+            const langLabel = languageSelect.options[languageSelect.selectedIndex].text.split(' (')[0];
+            translatedTitle.textContent = `Translated Output (${langLabel})`;
+        });
+
+        let isSyncingLeft = false, isSyncingRight = false;
+        leftScroll.addEventListener('scroll', () => {
+            if (!syncScrollToggle.checked) return;
+            if (isSyncingLeft) { isSyncingLeft = false; return; }
+            const leftMax = leftScroll.scrollHeight - leftScroll.clientHeight;
+            if (leftMax <= 0) return;
+            const rightMax = rightScroll.scrollHeight - rightScroll.clientHeight;
+            if (rightMax <= 0) return;
+            isSyncingRight = true;
+            rightScroll.scrollTop = (leftScroll.scrollTop / leftMax) * rightMax;
+        });
+        rightScroll.addEventListener('scroll', () => {
+            if (!syncScrollToggle.checked) return;
+            if (isSyncingRight) { isSyncingRight = false; return; }
+            const rightMax = rightScroll.scrollHeight - rightScroll.clientHeight;
+            if (rightMax <= 0) return;
+            const leftMax = leftScroll.scrollHeight - leftScroll.clientHeight;
+            if (leftMax <= 0) return;
+            isSyncingLeft = true;
+            leftScroll.scrollTop = (rightScroll.scrollTop / rightMax) * leftMax;
+        });
+
+        const resizer = document.getElementById('resizer');
+        const leftWrapper = document.getElementById('leftPanelWrapper');
+        const rightWrapper = document.getElementById('rightPanelWrapper');
+        const splitContainer = document.getElementById('splitContainer');
+        let isResizing = false;
+        resizer.addEventListener('mousedown', () => { isResizing = true; document.body.style.userSelect = 'none'; });
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const rect = splitContainer.getBoundingClientRect();
+            const pct = ((e.clientX - rect.left) / rect.width) * 100;
+            if (pct > 25 && pct < 75) { leftWrapper.style.width = `${pct}%`; rightWrapper.style.width = `${100 - pct}%`; }
+        });
+        document.addEventListener('mouseup', () => { isResizing = false; document.body.style.userSelect = ''; });
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            resetWorkspace();
+            state.fileName = file.name;
+            docTitle.textContent = file.name;
+            if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) await handlePDFUpload(file);
+            else if (file.type.startsWith('image/')) await handleImageUpload(file);
+            else if (file.type === 'text/plain' || file.name.toLowerCase().endsWith('.txt')) await handleTextFileUpload(file);
+            else showStatus('Unsupported file format. Please upload PDF, Image, or TXT.', 'error');
+            fileInput.value = '';
+        });
+
+        function resetWorkspace() {
+            state.docType = null; state.pdfPages = []; state.translatedPages = {};
+            state.imageBase64 = null; state.imageMimeType = null; state.rawText = ''; state.nextPageIndex = 0;
+            originalContent.innerHTML = ''; translatedContent.innerHTML = '';
+            originalContent.classList.add('hidden'); translatedContent.classList.add('hidden');
+            leftEmptyState.classList.remove('hidden'); rightEmptyState.classList.remove('hidden');
+            batchControls.classList.add('hidden'); pageCountBadge.classList.add('hidden');
+            translateBtn.disabled = true; leftScroll.scrollTop = 0; rightScroll.scrollTop = 0;
+        }
+
+        async function handlePDFUpload(file) {
+            state.docType = 'pdf';
+            showStatus('Loading and rendering PDF pages...', 'info');
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const totalPages = pdf.numPages;
+                leftEmptyState.classList.add('hidden');
+                originalContent.classList.remove('hidden');
+                pageCountBadge.textContent = `${totalPages} ${totalPages === 1 ? 'Page' : 'Pages'}`;
+                pageCountBadge.classList.remove('hidden');
+                for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const pageCard = document.createElement('div');
+                    pageCard.className = 'bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden';
+                    pageCard.id = `orig-page-${pageNum}`;
+                    const header = document.createElement('div');
+                    header.className = 'px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 flex justify-between';
+                    header.innerHTML = `<span>Page ${pageNum} of ${totalPages}</span>`;
+                    const canvasWrapper = document.createElement('div');
+                    canvasWrapper.className = 'p-2 flex justify-center bg-slate-100/50 dark:bg-slate-950/30';
+                    const canvas = document.createElement('canvas');
+                    canvas.className = 'pdf-page-canvas rounded shadow-sm bg-white';
+                    canvasWrapper.appendChild(canvas);
+                    pageCard.appendChild(header); pageCard.appendChild(canvasWrapper);
+                    originalContent.appendChild(pageCard);
+                    const isSmallScreen = window.innerWidth < 768;
+                    const viewport = page.getViewport({ scale: isSmallScreen ? 1.15 : 1.4 });
+                    canvas.height = viewport.height; canvas.width = viewport.width;
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim();
+                    state.pdfPages.push({ pageNum, text: pageText });
+                }
+                translateBtn.disabled = false;
+                showStatus(`Loaded ${totalPages} pages successfully! Click "Translate" to begin.`, 'success');
+            } catch (err) {
+                console.error(err);
+                showStatus('Failed to load PDF file.', 'error');
+            }
+        }
+
+        async function handleImageUpload(file) {
+            state.docType = 'image'; state.imageMimeType = file.type;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                state.imageBase64 = dataUrl.split(',')[1];
+                leftEmptyState.classList.add('hidden'); originalContent.classList.remove('hidden');
+                pageCountBadge.textContent = '1 Image'; pageCountBadge.classList.remove('hidden');
+                originalContent.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden p-2"><img src="${dataUrl}" class="w-full h-auto rounded-lg object-contain"></div>`;
+                translateBtn.disabled = false;
+                showStatus('Image loaded! Click "Translate".', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleTextFileUpload(file) { displayRawText(await file.text(), file.name); }
+        function openPasteModal() { document.getElementById('pasteModal').classList.remove('hidden'); document.getElementById('rawTextInput').focus(); }
+        function closePasteModal() { document.getElementById('pasteModal').classList.add('hidden'); }
+        function loadPastedText() {
+            const text = document.getElementById('rawTextInput').value.trim();
+            if (!text) return showStatus('Please enter some text.', 'error');
+            closePasteModal(); resetWorkspace(); displayRawText(text, 'Pasted Text');
+        }
+        function displayRawText(text, title) {
+            state.docType = 'text'; state.rawText = text; state.fileName = title; docTitle.textContent = title;
+            leftEmptyState.classList.add('hidden'); originalContent.classList.remove('hidden');
+            pageCountBadge.textContent = 'Text Doc'; pageCountBadge.classList.remove('hidden');
+            originalContent.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 p-5 sm:p-6"><div class="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-wrap">${escapeHtml(text)}</div></div>`;
+            translateBtn.disabled = false;
+            showStatus('Text loaded! Click "Translate".', 'success');
+        }
+
+        async function startTranslation() {
+            if (state.isTranslating) return;
+            if (!apiKey || !apiKey.trim()) { openApiKeyModal(); return showStatus('Please enter your free Gemini API key.', 'info'); }
+            rightEmptyState.classList.add('hidden'); translatedContent.classList.remove('hidden');
+            if (state.docType === 'pdf') {
+                if (state.nextPageIndex === 0) { translatedContent.innerHTML = ''; state.translatedPages = {}; }
+                await translateNextBatch();
+            } else if (state.docType === 'image') await translateImage();
+            else if (state.docType === 'text') await translateRawText();
+        }
+
+        async function translateNextBatch() {
+            if (state.isTranslating || state.docType !== 'pdf') return;
+            if (!apiKey || !apiKey.trim()) { openApiKeyModal(); return; }
+            const total = state.pdfPages.length;
+            if (state.nextPageIndex >= total) return showStatus('All pages already translated!', 'success');
+            const endIndex = Math.min(state.nextPageIndex + state.batchSize, total);
+            const targetLang = languageSelect.value;
+            state.isTranslating = true; translateBtn.disabled = true; batchControls.classList.add('hidden'); loadingIndicator.classList.remove('hidden');
+            try {
+                for (let i = state.nextPageIndex; i < endIndex; i++) {
+                    const pageObj = state.pdfPages[i];
+                    loadingText.textContent = `Translating Page ${pageObj.pageNum} of ${total}...`;
+                    let translatedText = '';
+                    if (!pageObj.text || !pageObj.text.trim()) translatedText = '[No readable text found on this page.]';
+                    else translatedText = await callGeminiText(`Translate the following text from Page ${pageObj.pageNum} into ${targetLang}. For Tanglish, write natural Tamil using English letters.\n\nOriginal Text:\n${pageObj.text}`);
+                    state.translatedPages[pageObj.pageNum] = translatedText;
+                    appendTranslatedCard(`Page ${pageObj.pageNum} of ${total}`, translatedText, `trans-page-${pageObj.pageNum}`);
+                }
+                state.nextPageIndex = endIndex; updateBatchButtons();
+                showStatus(`Translated up to Page ${endIndex} of ${total}.`, 'success');
+            } catch (err) {
+                console.error(err); showStatus('Translation error. Check API key & connection.', 'error');
+            } finally {
+                state.isTranslating = false; translateBtn.disabled = false; loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        async function translateAllRemaining() {
+            if (state.isTranslating || state.docType !== 'pdf') return;
+            const oldBatch = state.batchSize;
+            state.batchSize = state.pdfPages.length - state.nextPageIndex;
+            await translateNextBatch();
+            state.batchSize = oldBatch;
+        }
+        function updateBatchButtons() {
+            const remaining = state.pdfPages.length - state.nextPageIndex;
+            if (remaining > 0) {
+                const nextCount = Math.min(state.batchSize, remaining);
+                nextBatchLabel.textContent = `Translate Next ${nextCount} ${nextCount === 1 ? 'Page' : 'Pages'} (${remaining} left)`;
+                batchControls.classList.remove('hidden');
+            } else batchControls.classList.add('hidden');
+        }
+        async function translateImage() {
+            const targetLang = languageSelect.value;
+            state.isTranslating = true; translateBtn.disabled = true; translatedContent.innerHTML = ''; loadingIndicator.classList.remove('hidden');
+            loadingText.textContent = `Reading image & translating...`;
+            try {
+                const resultText = await fetchGeminiWithRetry({
+                    contents: [{ role: "user", parts: [
+                        { text: `Read all text in this image and translate into ${targetLang}.` },
+                        { inlineData: { mimeType: state.imageMimeType || "image/png", data: state.imageBase64 } }
+                    ]}]
+                });
+                state.translatedPages[1] = resultText;
+                appendTranslatedCard('Translated Image', resultText, 'trans-image');
+                showStatus('Image translated!', 'success');
+            } catch (err) { console.error(err); showStatus('Failed to translate image.', 'error'); }
+            finally { state.isTranslating = false; translateBtn.disabled = false; loadingIndicator.classList.add('hidden'); }
+        }
+        async function translateRawText() {
+            const targetLang = languageSelect.value;
+            state.isTranslating = true; translateBtn.disabled = true; translatedContent.innerHTML = ''; loadingIndicator.classList.remove('hidden');
+            loadingText.textContent = `Translating text...`;
+            try {
+                const resultText = await callGeminiText(`Translate clearly into ${targetLang}.\n\nText:\n${state.rawText}`);
+                state.translatedPages[1] = resultText;
+                appendTranslatedCard('Translated Text', resultText, 'trans-text');
+                showStatus('Translation completed!', 'success');
+            } catch (err) { console.error(err); showStatus('Translation failed.', 'error'); }
+            finally { state.isTranslating = false; translateBtn.disabled = false; loadingIndicator.classList.add('hidden'); }
+        }
+        async function callGeminiText(promptText) { return await fetchGeminiWithRetry({ contents: [{ parts: [{ text: promptText }] }] }); }
+        async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+            if (!apiKey || !apiKey.trim()) { openApiKeyModal(); throw new Error('Missing Gemini API key.'); }
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(getGeminiApiUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) {
+                        if (response.status === 403 || response.status === 401) { openApiKeyModal(); throw new Error(`HTTP ${response.status}: Invalid API key.`); }
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    const data = await response.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response');
+                    return text;
+                } catch (err) {
+                    if (attempt === maxRetries || String(err.message).includes('API key')) throw err;
+                    await new Promise(res => setTimeout(res, delay)); delay *= 2;
+                }
+            }
+        }
+        function appendTranslatedCard(label, text, id) {
+            const card = document.createElement('div');
+            card.id = id;
+            card.className = 'bg-slate-50 dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden';
+            card.innerHTML = `<div class="px-3.5 py-2 bg-indigo-50/70 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/50 text-xs font-semibold text-indigo-700 dark:text-indigo-300 flex items-center justify-between"><span>${escapeHtml(label)}</span><i class="fa-solid fa-check-double text-[11px] opacity-70"></i></div><div class="p-4 sm:p-5 text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-wrap">${escapeHtml(text)}</div>`;
+            translatedContent.appendChild(card);
+        }
+        function getAllTranslatedText() {
+            const keys = Object.keys(state.translatedPages).sort((a, b) => Number(a) - Number(b));
+            if (keys.length === 0) return '';
+            if (state.docType === 'pdf') return keys.map(k => `--- Page ${k} ---\n${state.translatedPages[k]}`).join('\n\n');
+            return state.translatedPages[keys[0]] || '';
+        }
+        function copyTranslatedText() {
+            const text = getAllTranslatedText();
+            if (!text) return showStatus('Nothing to copy yet!', 'error');
+            const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            showStatus('Copied to clipboard!', 'success');
+        }
+        function downloadTranslatedText() {
+            const text = getAllTranslatedText();
+            if (!text) return showStatus('Nothing to download yet!', 'error');
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `${state.fileName.replace(/\.[^/.]+$/, '')}_translated.txt`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+            showStatus('Downloaded as .txt!', 'success');
+        }
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
